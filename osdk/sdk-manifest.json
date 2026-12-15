@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-cloud-kotoba-dds-v1",
+  "ontologyApiName": "networkAwaiCloudKotobaDds",
+  "ontologySha256": "c153d12ff9cba744eeb11af64bb65736337a2a5dd063d3368509fbbd37018ec4",
+  "ontologyMetadataSha256": "967ccb41e942f9366f2c3660f351c67bb236e542e204c4f09f9bd3c28a8238c4",
+  "sdkTreeSha256": "fd56621f29742a6c4624b0791dbcf87e740a0403362e8eb49f87c3d6161c3b3b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "89c06a147212475d527b336bf547171ae188c81e67cf53f6bf8f4db5b52cba13"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5cb0a23bbaebbc7bdbf5fadba5b1700b3dda7f8686c7bf33b6a7024fdbfb5159"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "0942dab7918cb2a5af3d133d1ee4f5377564aea0f89103c03e99edbe7c569ddc"
+    },
+    {
+      "path": "sdk/ontology/actions/activateThemeProfile.ts",
+      "sha256": "127a71378dcc50140639c487b0c36431a0a054b222cc50f93f468ba70712587f"
+    },
+    {
+      "path": "sdk/ontology/actions/enforceInteractionContract.ts",
+      "sha256": "d3d121398341392e15ce2083bf883d09c841730c6790eb2e22b6055930d8ceee"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteComponentVersion.ts",
+      "sha256": "4c072e959990e3ee9a739d30c6f8c8830babb0727349962215be7ae8ad756b10"
+    },
+    {
+      "path": "sdk/ontology/actions/publishBotWorkspace.ts",
+      "sha256": "db1539200f1f18e073fd2cf2030dd46f39543b4f9e9e03acdc29b9021310438d"
+    },
+    {
+      "path": "sdk/ontology/actions/retireDesignToken.ts",
+      "sha256": "53d80a7bc3f0f28371cc3c1a3f14d6224c369a5dec210d75736efe40d2eea3cc"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "6157beb96312c54215c02b1422c4233302dd6b6f4507933b8b456b3803415002"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "906980cbf0d1872e1af7dbd6c26c1e8712663e3d99338904ff44c8e1aaa4134c"
+    },
+    {
+      "path": "sdk/ontology/objects/BotWorkspace.ts",
+      "sha256": "289611ebbcd8a7984f9d8547605cd79fbec744b7e99636fe2b24b6dfe7f6649d"
+    },
+    {
+      "path": "sdk/ontology/objects/DesignRule.ts",
+      "sha256": "ca086757c4082058a609b40a3e47bf7ffac13a0912c905712cb7fab0d33834ee"
+    },
+    {
+      "path": "sdk/ontology/objects/DesignToken.ts",
+      "sha256": "68736a736fbc43a7c6d19d58b3f0fa6db204b98ef5536c73f66538fe18a0dc70"
+    },
+    {
+      "path": "sdk/ontology/objects/InteractionContract.ts",
+      "sha256": "f0154f262db39e5561e25543f32f890f8e92acd67b27997df8f76a616ed7fed8"
+    },
+    {
+      "path": "sdk/ontology/objects/ThemeProfile.ts",
+      "sha256": "c87935f9661ecb1b04ee3440237d3b86d1cf7a0f3b57c4bddf9f5b0d6b9354dd"
+    },
+    {
+      "path": "sdk/ontology/objects/UiComponent.ts",
+      "sha256": "c7d20bf061df7f3d3093292d2b343f3f27ae630203bfd4bf74049f1c881a76c8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
