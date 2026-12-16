@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { UiComponent } from './UiComponent.js';
+import type { BotWorkspace } from './BotWorkspace.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,44 @@ import type {
 
 export namespace InteractionContract {
   export type PropertyKeys =
-    | 'actionCount'
+    | 'canonicalTargetId'
     | 'contractName'
+    | 'contractType'
     | 'createdAt'
     | 'egressPermitted'
+    | 'enforcedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEnforced'
-    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedComponents: UiComponent.ObjectSet;
+    readonly governedWorkspaces: BotWorkspace.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActionCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actionCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ContractName'
      */
     readonly contractName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContractType'
+     */
+    readonly contractType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +67,12 @@ export namespace InteractionContract {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EnforcedAt'
+     */
+    readonly enforcedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +100,15 @@ export namespace InteractionContract {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface InteractionContract extends $ObjectTypeDefinition {
     strictProps: InteractionContract.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InteractionContract';
-    description: 'A machine-readable contract defining user interaction rules and state transitions for a component.';
+    description: 'A machine-readable contract defining permitted user interactions and their preconditions.';
     displayName: 'Interaction Contract';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface InteractionContract extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedComponents: $ObjectMetadata.Link<UiComponent, true>;
+      governedWorkspaces: $ObjectMetadata.Link<BotWorkspace, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +175,21 @@ export interface InteractionContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActionCount'
+       *   display name: 'CanonicalTargetId'
        */
-      actionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ContractName'
        */
       contractName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContractType'
+       */
+      contractType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,6 +202,12 @@ export interface InteractionContract extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EnforcedAt'
+       */
+      enforcedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +235,15 @@ export interface InteractionContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

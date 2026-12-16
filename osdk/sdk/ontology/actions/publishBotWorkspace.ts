@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishBotWorkspace {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    botCount: {
-      displayName: 'BotCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    componentCount: {
+      displayName: 'ComponentCount';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
     };
     createdAt: {
@@ -53,6 +59,24 @@ export namespace publishBotWorkspace {
       nullable: false;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -71,13 +95,21 @@ export namespace publishBotWorkspace {
       nullable: false;
       type: 'string';
     };
+    workspaceType: {
+      displayName: 'WorkspaceType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Publish a bot workspace to make it available to end users.
+   * Publishes a bot workspace, making its component bindings and interaction contracts available to consumers.
    */
   export interface Params {
-    readonly botCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly componentCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -91,17 +123,25 @@ export namespace publishBotWorkspace {
 
     readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly workspaceName: ActionParam.PrimitiveType<'string'>;
+
+    readonly workspaceType: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish a bot workspace to make it available to end users.
+     * Publishes a bot workspace, making its component bindings and interaction contracts available to consumers.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishBotWorkspace.Params,
@@ -116,27 +156,32 @@ export namespace publishBotWorkspace {
 }
 
 /**
- * Publish a bot workspace to make it available to end users.
+ * Publishes a bot workspace, making its component bindings and interaction contracts available to consumers.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} botCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [componentCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workspaceName
+ * @param {ActionParam.PrimitiveType<"string">} workspaceType
  */
 export interface publishBotWorkspace extends ActionDefinition<publishBotWorkspace.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishBotWorkspace';
-    description: 'Publish a bot workspace to make it available to end users.';
+    description: 'Publishes a bot workspace, making its component bindings and interaction contracts available to consumers.';
     displayName: 'Publish Bot Workspace';
     modifiedEntities: {
       BotWorkspace: {

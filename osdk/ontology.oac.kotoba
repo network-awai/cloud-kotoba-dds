@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/cloud-kotoba-dds")
   (:iri-base "https://itonami.cloud/ns/cloud-kotoba-dds#")
-
-  (class :cloud-kotoba-dds/UiComponent
-    (:extends [:kotoba/Resource])
-    (:implements [:cloud-kotoba-dds/DomainGovernedArtifact])
-    (:primary-key :cloud-kotoba-dds/entityId)
-    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/componentName :cloud-kotoba-dds/sourcePath :cloud-kotoba-dds/isDeprecated :cloud-kotoba-dds/lastModified])
-    (:invariant "A component must pass through the stable state before being deprecated; no direct draft-to-deprecated transition is allowed.")
-    (:meaning "Governs the state transitions of a UI component from draft through stable to deprecated."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :cloud-kotoba-dds/DesignToken
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-kotoba-dds/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :cloud-kotoba-dds/entityId)
-    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/tokenName :cloud-kotoba-dds/tokenValue :cloud-kotoba-dds/themeScope :cloud-kotoba-dds/isBridgeToken])
-    (:invariant "Every active theme profile must contain a complete set of 128 --hig-* tokens with no unresolved references.")
-    (:meaning "Ensures that all design tokens within a theme profile resolve to valid CSS values."))
+    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/tokenName :cloud-kotoba-dds/tokenValue :cloud-kotoba-dds/tokenCategory :cloud-kotoba-dds/isActive :cloud-kotoba-dds/lastModified])
+    (:invariant "A retired token must not be referenced by any active UiComponent or ThemeProfile.")
+    (:meaning "Ensures design tokens follow the HIG contract lifecycle and prevents orphaned references."))
+
+  (class :cloud-kotoba-dds/UiComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cloud-kotoba-dds/entityId)
+    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/componentName :cloud-kotoba-dds/componentVersion :cloud-kotoba-dds/sourcePath :cloud-kotoba-dds/isPublished :cloud-kotoba-dds/publishedAt])
+    (:invariant "A BotWorkspace cannot be published unless all bound UiComponents are in a published state and all governing InteractionContracts are enforce")
+    (:meaning "Guards the publication of bot workspaces by verifying all bound components and contracts are valid."))
 
   (class :cloud-kotoba-dds/InteractionContract
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-kotoba-dds/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :cloud-kotoba-dds/entityId)
-    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/contractName :cloud-kotoba-dds/actionCount :cloud-kotoba-dds/isEnforced :cloud-kotoba-dds/lastUpdated])
-    (:invariant "A contract governing a published component must always be in enforced state.")
-    (:meaning "Controls whether interaction contracts are validated at runtime or only documented."))
+    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/contractName :cloud-kotoba-dds/contractType :cloud-kotoba-dds/isEnforced :cloud-kotoba-dds/enforcedAt])
+    (:invariant "An active ThemeProfile must map at least 117 tokens declared by the app.itonami.cloud contract.")
+    (:meaning "Validates that a ThemeProfile maps a complete set of required design tokens."))
 
   (class :cloud-kotoba-dds/ThemeProfile
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-kotoba-dds/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :cloud-kotoba-dds/entityId)
-    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/profileName :cloud-kotoba-dds/tokenCount :cloud-kotoba-dds/isActive :cloud-kotoba-dds/releasedAt])
-    (:invariant "A workspace cannot be published while any of its contained components are in deprecated state.")
-    (:meaning "Manages the lifecycle of a bot workspace from draft to published state."))
+    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/profileName :cloud-kotoba-dds/tokenCount :cloud-kotoba-dds/isActive :cloud-kotoba-dds/activatedAt])
+    (:invariant "An InteractionContract transitions to enforced only when its validationDigest matches the current contract content hash.")
+    (:meaning "Controls the admission of interaction contracts from validation-only to enforced execution."))
 
   (class :cloud-kotoba-dds/BotWorkspace
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-kotoba-dds/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :cloud-kotoba-dds/entityId)
-    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/workspaceName :cloud-kotoba-dds/botCount :cloud-kotoba-dds/isPublished])
-    (:invariant "All 117 app.itonami.cloud tokens declared in jp-go-dds must be present in every cloud-kotoba-dds theme profile.")
-    (:meaning "Ensures that jp-go-dds bridge tokens are correctly inherited by cloud-kotoba-dds theme profiles."))
+    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/workspaceName :cloud-kotoba-dds/workspaceType :cloud-kotoba-dds/isPublished :cloud-kotoba-dds/publishedAt :cloud-kotoba-dds/componentCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A workspace configuration for a Kotoba bot, including component bindings and interaction rules."))
 
   (class :cloud-kotoba-dds/DesignRule
     (:extends [:kotoba/Resource])
-    (:implements [:cloud-kotoba-dds/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :cloud-kotoba-dds/entityId)
-    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/ruleText :cloud-kotoba-dds/ruleCategory :cloud-kotoba-dds/isMandatory :cloud-kotoba-dds/enforcedSince])
+    (:required [:cloud-kotoba-dds/entityId :cloud-kotoba-dds/ruleName :cloud-kotoba-dds/ruleCategory :cloud-kotoba-dds/isEnforced :cloud-kotoba-dds/severity :cloud-kotoba-dds/enforcedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A single design rule from the design-rules.md specification governing UI behavior."))
+    (:meaning "A governance rule constraining design decisions within the DDS (e.g. no duplicate display, prioritize primary task)."))
 
   (relation :cloud-kotoba-dds/componentUsesToken
     (:from :cloud-kotoba-dds/UiComponent)
     (:to :cloud-kotoba-dds/DesignToken)
     (:foreign-key :cloud-kotoba-dds/entityId))
 
-  (relation :cloud-kotoba-dds/contractGovernsComponent
-    (:from :cloud-kotoba-dds/InteractionContract)
-    (:to :cloud-kotoba-dds/UiComponent)
-    (:foreign-key :cloud-kotoba-dds/entityId))
-
-  (relation :cloud-kotoba-dds/themeDefinesToken
+  (relation :cloud-kotoba-dds/themeProfileMapsToken
     (:from :cloud-kotoba-dds/ThemeProfile)
     (:to :cloud-kotoba-dds/DesignToken)
     (:foreign-key :cloud-kotoba-dds/entityId))
 
-  (relation :cloud-kotoba-dds/workspaceContainsBot
+  (relation :cloud-kotoba-dds/botWorkspaceBindsComponent
     (:from :cloud-kotoba-dds/BotWorkspace)
     (:to :cloud-kotoba-dds/UiComponent)
     (:foreign-key :cloud-kotoba-dds/entityId))
 
-  (relation :cloud-kotoba-dds/ruleAppliesToComponent
+  (relation :cloud-kotoba-dds/interactionContractGovernsWorkspace
+    (:from :cloud-kotoba-dds/InteractionContract)
+    (:to :cloud-kotoba-dds/BotWorkspace)
+    (:foreign-key :cloud-kotoba-dds/entityId))
+
+  (relation :cloud-kotoba-dds/designRuleConstrainsComponent
     (:from :cloud-kotoba-dds/DesignRule)
     (:to :cloud-kotoba-dds/UiComponent)
     (:foreign-key :cloud-kotoba-dds/entityId))
 
-  (action :cloud-kotoba-dds/promote-component-version
-    (:target :cloud-kotoba-dds/UiComponent)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Promote a component to the latest stable version and mark the previous as deprecated."))
+  (cross-relation :cloud-kotoba-dds/cloudKotobaDdsToRepositoryAnchor
+    (:from :cloud-kotoba-dds/DesignToken)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :cloud-kotoba-dds/repositoryAnchorId))
+
+  (cross-relation :cloud-kotoba-dds/cloudKotobaDdsToCanonicalParent
+    (:from :cloud-kotoba-dds/DesignToken)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :cloud-kotoba-dds/canonicalTargetId))
 
   (action :cloud-kotoba-dds/activate-theme-profile
     (:target :cloud-kotoba-dds/ThemeProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Set a theme profile as the active default, deactivating the current one."))
-
-  (action :cloud-kotoba-dds/enforce-interaction-contract
-    (:target :cloud-kotoba-dds/InteractionContract)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Toggle runtime enforcement of an interaction contract on or off."))
+    (:meaning "Activates a theme profile as the current default, deactivating any previously active profile."))
 
   (action :cloud-kotoba-dds/publish-bot-workspace
     (:target :cloud-kotoba-dds/BotWorkspace)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publish a bot workspace to make it available to end users."))
+    (:meaning "Publishes a bot workspace, making its component bindings and interaction contracts available to consumers."))
 
   (action :cloud-kotoba-dds/retire-design-token
     (:target :cloud-kotoba-dds/DesignToken)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a design token as retired and schedule removal from all theme profiles."))
+    (:meaning "Marks a design token as inactive, preventing new components from referencing it."))
+
+  (action :cloud-kotoba-dds/enforce-interaction-contract
+    (:target :cloud-kotoba-dds/InteractionContract)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables runtime enforcement of an interaction contract against bound bot workspaces."))
+
+  (action :cloud-kotoba-dds/promote-component-version
+    (:target :cloud-kotoba-dds/UiComponent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a component to a new published version, updating all bound workspaces."))
 
 )

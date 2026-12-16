@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { UiComponent } from './UiComponent.js';
+import type { InteractionContract } from './InteractionContract.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +18,40 @@ import type {
 
 export namespace BotWorkspace {
   export type PropertyKeys =
-    | 'botCount'
+    | 'canonicalTargetId'
+    | 'componentCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workspaceName';
+    | 'workspaceName'
+    | 'workspaceType';
 
   export interface Links {
-    readonly botComponents: UiComponent.ObjectSet;
+    readonly boundComponents: UiComponent.ObjectSet;
+    readonly governingContracts: $SingleLinkAccessor<InteractionContract>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BotCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly botCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentCount'
+     */
+    readonly componentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -78,6 +91,24 @@ export namespace BotWorkspace {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -93,6 +124,12 @@ export namespace BotWorkspace {
      *   display name: 'WorkspaceName'
      */
     readonly workspaceName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkspaceType'
+     */
+    readonly workspaceType: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,7 +160,7 @@ export interface BotWorkspace extends $ObjectTypeDefinition {
     strictProps: BotWorkspace.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BotWorkspace';
-    description: 'A workspace configuration for composing and managing bot interactions within the Kotoba app.';
+    description: 'A workspace configuration for a Kotoba bot, including component bindings and interaction rules.';
     displayName: 'Bot Workspace';
     icon: {
       type: 'blueprint';
@@ -132,13 +169,14 @@ export interface BotWorkspace extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      botComponents: $ObjectMetadata.Link<UiComponent, true>;
+      boundComponents: $ObjectMetadata.Link<UiComponent, true>;
+      governingContracts: $ObjectMetadata.Link<InteractionContract, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +185,15 @@ export interface BotWorkspace extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BotCount'
+       *   display name: 'CanonicalTargetId'
        */
-      botCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentCount'
+       */
+      componentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +233,24 @@ export interface BotWorkspace extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -204,6 +266,12 @@ export interface BotWorkspace extends $ObjectTypeDefinition {
        *   display name: 'WorkspaceName'
        */
       workspaceName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkspaceType'
+       */
+      workspaceType: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.BotWorkspace';
     status: 'ACTIVE';

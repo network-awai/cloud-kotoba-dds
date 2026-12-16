@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace retireDesignToken {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,14 +47,32 @@ export namespace retireDesignToken {
       nullable: false;
       type: 'string';
     };
-    isBridgeToken: {
-      displayName: 'IsBridgeToken';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    themeScope: {
-      displayName: 'ThemeScope';
+    lastModified: {
+      displayName: 'LastModified';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    tokenCategory: {
+      displayName: 'TokenCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +104,11 @@ export namespace retireDesignToken {
   };
 
   /**
-   * Mark a design token as retired and schedule removal from all theme profiles.
+   * Marks a design token as inactive, preventing new components from referencing it.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,9 +119,15 @@ export namespace retireDesignToken {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isBridgeToken?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly themeScope: ActionParam.PrimitiveType<'string'>;
+    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly tokenCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly tokenName: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +141,7 @@ export namespace retireDesignToken {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a design token as retired and schedule removal from all theme profiles.
+     * Marks a design token as inactive, preventing new components from referencing it.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: retireDesignToken.Params,
@@ -124,19 +156,23 @@ export namespace retireDesignToken {
 }
 
 /**
- * Mark a design token as retired and schedule removal from all theme profiles.
+ * Marks a design token as inactive, preventing new components from referencing it.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isBridgeToken]
- * @param {ActionParam.PrimitiveType<"string">} themeScope
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} tokenCategory
  * @param {ActionParam.PrimitiveType<"string">} tokenName
  * @param {ActionParam.PrimitiveType<"string">} tokenValue
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -145,7 +181,7 @@ export namespace retireDesignToken {
 export interface retireDesignToken extends ActionDefinition<retireDesignToken.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'retireDesignToken';
-    description: 'Mark a design token as retired and schedule removal from all theme profiles.';
+    description: 'Marks a design token as inactive, preventing new components from referencing it.';
     displayName: 'Retire Design Token';
     modifiedEntities: {
       DesignToken: {

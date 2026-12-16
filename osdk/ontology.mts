@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,83 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/cloud-kotoba-dds under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objUiComponent = defineObject({
-  apiName: "UiComponent",
-  displayName: "UI Component",
-  pluralDisplayName: "UI Components",
-  description: "A reusable conversational or shell UI component defined in the cloud-kotoba-dds design system.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    componentName: str(),
-    sourcePath: str(),
-    isDeprecated: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objDesignToken = defineObject({
   apiName: "DesignToken",
   displayName: "Design Token",
   pluralDisplayName: "Design Tokens",
-  description: "A single design token in the --hig-* contract used across light, dark, and system themes.",
+  description: "A single design token (HIG contract variable) used across the Kotoba app design system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -115,12 +136,43 @@ export const objDesignToken = defineObject({
     entityId: str(),
     tokenName: str(),
     tokenValue: str(),
-    themeScope: str(),
-    isBridgeToken: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    tokenCategory: str(),
+    isActive: bool(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objUiComponent = defineObject({
+  apiName: "UiComponent",
+  displayName: "UI Component",
+  pluralDisplayName: "UI Components",
+  description: "A reusable UI component in the Kotoba design system (chat, shell, graph, code, etc.).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    componentName: str(),
+    componentVersion: str(),
+    sourcePath: str(),
+    isPublished: bool(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,20 +182,23 @@ export const objInteractionContract = defineObject({
   apiName: "InteractionContract",
   displayName: "Interaction Contract",
   pluralDisplayName: "Interaction Contracts",
-  description: "A machine-readable contract defining user interaction rules and state transitions for a component.",
+  description: "A machine-readable contract defining permitted user interactions and their preconditions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     contractName: str(),
-    actionCount: int(),
+    contractType: str(),
     isEnforced: bool(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    enforcedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,7 +208,7 @@ export const objThemeProfile = defineObject({
   apiName: "ThemeProfile",
   displayName: "Theme Profile",
   pluralDisplayName: "Theme Profiles",
-  description: "A complete theme configuration including token overrides, stylesheet, and script bundle.",
+  description: "A theme profile (light, dark, system) that maps design tokens to visual presentation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -162,11 +217,14 @@ export const objThemeProfile = defineObject({
     profileName: str(),
     tokenCount: int(),
     isActive: bool(),
-    releasedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,19 +234,24 @@ export const objBotWorkspace = defineObject({
   apiName: "BotWorkspace",
   displayName: "Bot Workspace",
   pluralDisplayName: "Bot Workspaces",
-  description: "A workspace configuration for composing and managing bot interactions within the Kotoba app.",
+  description: "A workspace configuration for a Kotoba bot, including component bindings and interaction rules.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     workspaceName: str(),
-    botCount: int(),
+    workspaceType: str(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publishedAt: ts(),
+    componentCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -198,20 +261,24 @@ export const objDesignRule = defineObject({
   apiName: "DesignRule",
   displayName: "Design Rule",
   pluralDisplayName: "Design Rules",
-  description: "A single design rule from the design-rules.md specification governing UI behavior.",
+  description: "A governance rule constraining design decisions within the DDS (e.g. no duplicate display, prioritize primary task).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    ruleText: str(),
+    ruleName: str(),
     ruleCategory: str(),
-    isMandatory: bool(),
-    enforcedSince: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEnforced: bool(),
+    severity: str(),
+    enforcedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -222,140 +289,167 @@ export const linkComponentUsesToken = defineLink({
   one: {
     object: objUiComponent,
     metadata: {
-      apiName: "usedTokens",
-      displayName: "usedTokens",
-      pluralDisplayName: "usedTokens",
+      apiName: "tokensUsed",
+      displayName: "tokensUsed",
+      pluralDisplayName: "tokensUsed",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDesignToken,
     metadata: {
-      apiName: "usedByComponents",
-      displayName: "usedByComponents",
-      pluralDisplayName: "usedByComponents",
+      apiName: "componentsUsing",
+      displayName: "componentsUsing",
+      pluralDisplayName: "componentsUsing",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkContractGovernsComponent = defineLink({
-  apiName: "contractGovernsComponent",
-  one: {
-    object: objInteractionContract,
-    metadata: {
-      apiName: "governedComponents",
-      displayName: "governedComponents",
-      pluralDisplayName: "governedComponents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objUiComponent,
-    metadata: {
-      apiName: "governingContract",
-      displayName: "governingContract",
-      pluralDisplayName: "governingContract",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkThemeDefinesToken = defineLink({
-  apiName: "themeDefinesToken",
+export const linkThemeProfileMapsToken = defineLink({
+  apiName: "themeProfileMapsToken",
   one: {
     object: objThemeProfile,
     metadata: {
-      apiName: "definedTokens",
-      displayName: "definedTokens",
-      pluralDisplayName: "definedTokens",
+      apiName: "mappedTokens",
+      displayName: "mappedTokens",
+      pluralDisplayName: "mappedTokens",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDesignToken,
     metadata: {
-      apiName: "definedByThemes",
-      displayName: "definedByThemes",
-      pluralDisplayName: "definedByThemes",
+      apiName: "profilesMapping",
+      displayName: "profilesMapping",
+      pluralDisplayName: "profilesMapping",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWorkspaceContainsBot = defineLink({
-  apiName: "workspaceContainsBot",
+export const linkBotWorkspaceBindsComponent = defineLink({
+  apiName: "botWorkspaceBindsComponent",
   one: {
     object: objBotWorkspace,
     metadata: {
-      apiName: "botComponents",
-      displayName: "botComponents",
-      pluralDisplayName: "botComponents",
+      apiName: "boundComponents",
+      displayName: "boundComponents",
+      pluralDisplayName: "boundComponents",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objUiComponent,
     metadata: {
-      apiName: "hostWorkspace",
-      displayName: "hostWorkspace",
-      pluralDisplayName: "hostWorkspace",
+      apiName: "workspacesBinding",
+      displayName: "workspacesBinding",
+      pluralDisplayName: "workspacesBinding",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRuleAppliesToComponent = defineLink({
-  apiName: "ruleAppliesToComponent",
+export const linkInteractionContractGovernsWorkspace = defineLink({
+  apiName: "interactionContractGovernsWorkspace",
+  one: {
+    object: objInteractionContract,
+    metadata: {
+      apiName: "governedWorkspaces",
+      displayName: "governedWorkspaces",
+      pluralDisplayName: "governedWorkspaces",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBotWorkspace,
+    metadata: {
+      apiName: "governingContracts",
+      displayName: "governingContracts",
+      pluralDisplayName: "governingContracts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDesignRuleConstrainsComponent = defineLink({
+  apiName: "designRuleConstrainsComponent",
   one: {
     object: objDesignRule,
     metadata: {
-      apiName: "applicableComponents",
-      displayName: "applicableComponents",
-      pluralDisplayName: "applicableComponents",
+      apiName: "constrainedComponents",
+      displayName: "constrainedComponents",
+      pluralDisplayName: "constrainedComponents",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objUiComponent,
     metadata: {
-      apiName: "governedRules",
-      displayName: "governedRules",
-      pluralDisplayName: "governedRules",
+      apiName: "constrainingRules",
+      displayName: "constrainingRules",
+      pluralDisplayName: "constrainingRules",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionPromoteComponentVersion = defineCreateObjectAction({
-  objectType: objUiComponent,
-  apiName: "promote-component-version",
-  displayName: "Promote Component Version",
-  description: "Promote a component to the latest stable version and mark the previous as deprecated.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    componentName: reqStr(),
-    sourcePath: reqStr(),
-    isDeprecated: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "cloudKotobaDdsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "cloudKotobaDdsGovernedRecords",
+      displayName: "cloudKotobaDdsGovernedRecords",
+      pluralDisplayName: "cloudKotobaDdsGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objDesignToken,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "cloudKotobaDdsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "cloudKotobaDdsDomainItems",
+      displayName: "cloudKotobaDdsDomainItems",
+      pluralDisplayName: "cloudKotobaDdsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDesignToken,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionActivateThemeProfile = defineCreateObjectAction({
   objectType: objThemeProfile,
   apiName: "activate-theme-profile",
   displayName: "Activate Theme Profile",
-  description: "Set a theme profile as the active default, deactivating the current one.",
+  description: "Activates a theme profile as the current default, deactivating any previously active profile.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -370,35 +464,16 @@ export const actionActivateThemeProfile = defineCreateObjectAction({
   },
 });
 
-export const actionEnforceInteractionContract = defineCreateObjectAction({
-  objectType: objInteractionContract,
-  apiName: "enforce-interaction-contract",
-  displayName: "Enforce Interaction Contract",
-  description: "Toggle runtime enforcement of an interaction contract on or off.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    contractName: reqStr(),
-    actionCount: reqInt(),
-    isEnforced: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
 export const actionPublishBotWorkspace = defineCreateObjectAction({
   objectType: objBotWorkspace,
   apiName: "publish-bot-workspace",
   displayName: "Publish Bot Workspace",
-  description: "Publish a bot workspace to make it available to end users.",
+  description: "Publishes a bot workspace, making its component bindings and interaction contracts available to consumers.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workspaceName: reqStr(),
-    botCount: reqInt(),
+    workspaceType: reqStr(),
     isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -412,13 +487,51 @@ export const actionRetireDesignToken = defineCreateObjectAction({
   objectType: objDesignToken,
   apiName: "retire-design-token",
   displayName: "Retire Design Token",
-  description: "Mark a design token as retired and schedule removal from all theme profiles.",
+  description: "Marks a design token as inactive, preventing new components from referencing it.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     tokenName: reqStr(),
     tokenValue: reqStr(),
-    themeScope: reqStr(),
+    tokenCategory: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEnforceInteractionContract = defineCreateObjectAction({
+  objectType: objInteractionContract,
+  apiName: "enforce-interaction-contract",
+  displayName: "Enforce Interaction Contract",
+  description: "Enables runtime enforcement of an interaction contract against bound bot workspaces.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    contractName: reqStr(),
+    contractType: reqStr(),
+    isEnforced: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteComponentVersion = defineCreateObjectAction({
+  objectType: objUiComponent,
+  apiName: "promote-component-version",
+  displayName: "Promote Component Version",
+  description: "Promotes a component to a new published version, updating all bound workspaces.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    componentName: reqStr(),
+    componentVersion: reqStr(),
+    sourcePath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

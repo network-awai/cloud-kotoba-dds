@@ -17,23 +17,33 @@ import type {
 
 export namespace DesignRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enforcedSince'
+    | 'enforcedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMandatory'
+    | 'isEnforced'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'ruleCategory'
-    | 'ruleText'
+    | 'ruleName'
+    | 'severity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly applicableComponents: UiComponent.ObjectSet;
+    readonly constrainedComponents: UiComponent.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +59,9 @@ export namespace DesignRule {
     /**
      *   property status: active
      *
-     *   display name: 'EnforcedSince'
+     *   display name: 'EnforcedAt'
      */
-    readonly enforcedSince: $PropType['timestamp'] | undefined;
+    readonly enforcedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +83,21 @@ export namespace DesignRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsMandatory'
+     *   display name: 'IsEnforced'
      */
-    readonly isMandatory: $PropType['boolean'] | undefined;
+    readonly isEnforced: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +107,15 @@ export namespace DesignRule {
     /**
      *   property status: active
      *
-     *   display name: 'RuleText'
+     *   display name: 'RuleName'
      */
-    readonly ruleText: $PropType['string'] | undefined;
+    readonly ruleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Severity'
+     */
+    readonly severity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface DesignRule extends $ObjectTypeDefinition {
     strictProps: DesignRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DesignRule';
-    description: 'A single design rule from the design-rules.md specification governing UI behavior.';
+    description: 'A governance rule constraining design decisions within the DDS (e.g. no duplicate display, prioritize primary task).';
     displayName: 'Design Rule';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface DesignRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applicableComponents: $ObjectMetadata.Link<UiComponent, true>;
+      constrainedComponents: $ObjectMetadata.Link<UiComponent, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +200,9 @@ export interface DesignRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnforcedSince'
+       *   display name: 'EnforcedAt'
        */
-      enforcedSince: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      enforcedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +224,21 @@ export interface DesignRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMandatory'
+       *   display name: 'IsEnforced'
        */
-      isMandatory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +248,15 @@ export interface DesignRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RuleText'
+       *   display name: 'RuleName'
        */
-      ruleText: $PropertyDef<'string', 'nullable', 'single'>;
+      ruleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Severity'
+       */
+      severity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

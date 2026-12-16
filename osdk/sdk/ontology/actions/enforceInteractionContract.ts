@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enforceInteractionContract {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actionCount: {
-      displayName: 'ActionCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     contractName: {
       displayName: 'ContractName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    contractType: {
+      displayName: 'ContractType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +40,12 @@ export namespace enforceInteractionContract {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    enforcedAt: {
+      displayName: 'EnforcedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -59,11 +71,17 @@ export namespace enforceInteractionContract {
       nullable: false;
       type: 'boolean';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,16 +98,20 @@ export namespace enforceInteractionContract {
   };
 
   /**
-   * Toggle runtime enforcement of an interaction contract on or off.
+   * Enables runtime enforcement of an interaction contract against bound bot workspaces.
    */
   export interface Params {
-    readonly actionCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly contractName: ActionParam.PrimitiveType<'string'>;
+
+    readonly contractType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly enforcedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -99,7 +121,9 @@ export namespace enforceInteractionContract {
 
     readonly isEnforced: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace enforceInteractionContract {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Toggle runtime enforcement of an interaction contract on or off.
+     * Enables runtime enforcement of an interaction contract against bound bot workspaces.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enforceInteractionContract.Params,
@@ -124,28 +148,31 @@ export namespace enforceInteractionContract {
 }
 
 /**
- * Toggle runtime enforcement of an interaction contract on or off.
+ * Enables runtime enforcement of an interaction contract against bound bot workspaces.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} actionCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} contractName
+ * @param {ActionParam.PrimitiveType<"string">} contractType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} [enforcedAt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isEnforced
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enforceInteractionContract extends ActionDefinition<enforceInteractionContract.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enforceInteractionContract';
-    description: 'Toggle runtime enforcement of an interaction contract on or off.';
+    description: 'Enables runtime enforcement of an interaction contract against bound bot workspaces.';
     displayName: 'Enforce Interaction Contract';
     modifiedEntities: {
       InteractionContract: {

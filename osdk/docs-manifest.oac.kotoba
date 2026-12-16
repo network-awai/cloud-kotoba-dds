@@ -1,0 +1,102 @@
+; Markdown Documentation OaC Manifest for network-awai/cloud-kotoba-dds
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.cloudkotobadds.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/cloud-kotoba-dds")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 15)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "BOTS_WORKSPACE.md")
+    (:md/role :doc)
+    (:md/bytes 7680)
+    (:md/sha256 "d51836d7912821943e14a40ee15ce118b036c0c60a8acfa653ec0852cdd9a51f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "BOT_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4293)
+    (:md/sha256 "d8fce2656a9f61a2fb4a95e300243db271f241a500fac961568ae5c009163218"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "CHAT_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6012)
+    (:md/sha256 "a91792394f70688641d2f31383bf93f2e695e47779b38c15113c4cd39616d9b7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "CODE_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 5493)
+    (:md/sha256 "6529862fb0b1536485cb7c3f08430b6c37bd82c1f99b91101c00b8c55066e9e7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "CONTRIBUTING.md")
+    (:md/role :doc)
+    (:md/bytes 701)
+    (:md/sha256 "1d3a28e874117f35fcfb5e63f7e47ac07757450296456959a4ed7790121ba340"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "GRAPH_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 8587)
+    (:md/sha256 "01a316308f6d5bfb7dc491f3934ec904bcee4f741e16cb1a4478847e15c5dade"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "INTERACTION_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 8107)
+    (:md/sha256 "05a13e1c37bdd59413cf1c2386cbd989dc21505addcffb334409d2bbc741a922"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8144)
+    (:md/sha256 "a6b411c79342f2125fd2a8ef5b6758e35fd9e2c97426bd55bea30e241536a290"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "SHELL_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6247)
+    (:md/sha256 "e143977ed8e90e51c43a381b70d6ce60f976e9c3dbf1e07ad3ff63ef51029657"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "SWITCH_COMPONENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3837)
+    (:md/sha256 "edb18c3dfef8a2caf854d3d1777e815146ef49bf5cb41c18716402b64980824c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "THEME.md")
+    (:md/role :doc)
+    (:md/bytes 2619)
+    (:md/sha256 "4d7c06e32e5698260cf474c2b453ed878572693a54a9286b8927cd8843cf566e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "design-rules.md")
+    (:md/role :doc)
+    (:md/bytes 2516)
+    (:md/sha256 "176c739a4d7ca8e65621b39e63ff6bd163223de8f30b23ebb517d775ec9adaba"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "design.md")
+    (:md/role :doc)
+    (:md/bytes 17522)
+    (:md/sha256 "e4afc730107f3b3d4cb4588511b9327cb6b0dd616bc2e8eb7e1045bf1639623c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-14
+    (:md/path "interaction-contracts.md")
+    (:md/role :doc)
+    (:md/bytes 5607)
+    (:md/sha256 "82060bd4f2814837ad0175a95fcae53172421cf19be3ea8a4d97b6c73bb89c60"))
+
+  (instance :gov/DocumentationArtifact :md/doc-15
+    (:md/path "verification.md")
+    (:md/role :doc)
+    (:md/bytes 3682)
+    (:md/sha256 "3ca13cdcdf63f89d41eaec5588b1285a6633caf54d6e15a4db48b760ee7339b5"))
+
+)

@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteComponentVersion {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     componentName: {
       displayName: 'ComponentName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    componentVersion: {
+      displayName: 'ComponentVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,17 +59,29 @@ export namespace promoteComponentVersion {
       nullable: false;
       type: 'string';
     };
-    isDeprecated: {
-      displayName: 'IsDeprecated';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourcePath: {
       displayName: 'SourcePath';
@@ -80,10 +104,14 @@ export namespace promoteComponentVersion {
   };
 
   /**
-   * Promote a component to the latest stable version and mark the previous as deprecated.
+   * Promotes a component to a new published version, updating all bound workspaces.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly componentName: ActionParam.PrimitiveType<'string'>;
+
+    readonly componentVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,9 +123,13 @@ export namespace promoteComponentVersion {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeprecated: ActionParam.PrimitiveType<'boolean'>;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourcePath: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +141,7 @@ export namespace promoteComponentVersion {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promote a component to the latest stable version and mark the previous as deprecated.
+     * Promotes a component to a new published version, updating all bound workspaces.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteComponentVersion.Params,
@@ -124,20 +156,24 @@ export namespace promoteComponentVersion {
 }
 
 /**
- * Promote a component to the latest stable version and mark the previous as deprecated.
+ * Promotes a component to a new published version, updating all bound workspaces.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} componentName
+ * @param {ActionParam.PrimitiveType<"string">} componentVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isDeprecated
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourcePath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +181,7 @@ export namespace promoteComponentVersion {
 export interface promoteComponentVersion extends ActionDefinition<promoteComponentVersion.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteComponentVersion';
-    description: 'Promote a component to the latest stable version and mark the previous as deprecated.';
+    description: 'Promotes a component to a new published version, updating all bound workspaces.';
     displayName: 'Promote Component Version';
     modifiedEntities: {
       UiComponent: {
