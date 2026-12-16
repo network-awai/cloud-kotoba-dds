@@ -17,23 +17,38 @@ import type {
 
 export namespace ThemeProfile {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
     | 'profileName'
-    | 'releasedAt'
+    | 'repositoryAnchorId'
     | 'tokenCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly definedTokens: DesignToken.ObjectSet;
+    readonly mappedTokens: DesignToken.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +88,21 @@ export namespace ThemeProfile {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProfileName'
      */
     readonly profileName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReleasedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly releasedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface ThemeProfile extends $ObjectTypeDefinition {
     strictProps: ThemeProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ThemeProfile';
-    description: 'A complete theme configuration including token overrides, stylesheet, and script bundle.';
+    description: 'A theme profile (light, dark, system) that maps design tokens to visual presentation.';
     displayName: 'Theme Profile';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,30 @@ export interface ThemeProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      definedTokens: $ObjectMetadata.Link<DesignToken, true>;
+      mappedTokens: $ObjectMetadata.Link<DesignToken, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +223,21 @@ export interface ThemeProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProfileName'
        */
       profileName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReleasedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      releasedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

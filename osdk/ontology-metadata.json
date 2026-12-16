@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-theme-profile": {
       "apiName": "activate-theme-profile",
-      "description": "Set a theme profile as the active default, deactivating the current one.",
+      "description": "Activates a theme profile as the current default, deactivating any previously active profile.",
       "displayName": "Activate Theme Profile",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,6 +127,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "profileName": {
           "dataType": {
             "type": "string"
@@ -118,12 +145,12 @@
           "required": true,
           "typeClasses": []
         },
-        "releasedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReleasedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -160,7 +187,7 @@
     },
     "enforce-interaction-contract": {
       "apiName": "enforce-interaction-contract",
-      "description": "Toggle runtime enforcement of an interaction contract on or off.",
+      "description": "Enables runtime enforcement of an interaction contract against bound bot workspaces.",
       "displayName": "Enforce Interaction Contract",
       "operations": [
         {
@@ -169,13 +196,13 @@
         }
       ],
       "parameters": {
-        "actionCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ActionCount",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "contractName": {
@@ -184,6 +211,15 @@
           },
           "description": "",
           "displayName": "ContractName",
+          "required": true,
+          "typeClasses": []
+        },
+        "contractType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContractType",
           "required": true,
           "typeClasses": []
         },
@@ -203,6 +239,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "enforcedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EnforcedAt",
+          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -285,12 +330,21 @@
           "required": true,
           "typeClasses": []
         },
-        "lastUpdated": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastUpdated",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -318,7 +372,7 @@
     },
     "promote-component-version": {
       "apiName": "promote-component-version",
-      "description": "Promote a component to the latest stable version and mark the previous as deprecated.",
+      "description": "Promotes a component to a new published version, updating all bound workspaces.",
       "displayName": "Promote Component Version",
       "operations": [
         {
@@ -327,12 +381,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "componentName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ComponentName",
+          "required": true,
+          "typeClasses": []
+        },
+        "componentVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ComponentVersion",
           "required": true,
           "typeClasses": []
         },
@@ -425,21 +497,39 @@
             }
           }
         },
-        "isDeprecated": {
+        "isPublished": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDeprecated",
-          "required": true,
+          "displayName": "IsPublished",
+          "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publishedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -476,7 +566,7 @@
     },
     "publish-bot-workspace": {
       "apiName": "publish-bot-workspace",
-      "description": "Publish a bot workspace to make it available to end users.",
+      "description": "Publishes a bot workspace, making its component bindings and interaction contracts available to consumers.",
       "displayName": "Publish Bot Workspace",
       "operations": [
         {
@@ -485,13 +575,22 @@
         }
       ],
       "parameters": {
-        "botCount": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "componentCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "BotCount",
-          "required": true,
+          "displayName": "ComponentCount",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -592,6 +691,33 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -618,6 +744,15 @@
           "displayName": "WorkspaceName",
           "required": true,
           "typeClasses": []
+        },
+        "workspaceType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkspaceType",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-bot-workspace",
@@ -625,7 +760,7 @@
     },
     "retire-design-token": {
       "apiName": "retire-design-token",
-      "description": "Mark a design token as retired and schedule removal from all theme profiles.",
+      "description": "Marks a design token as inactive, preventing new components from referencing it.",
       "displayName": "Retire Design Token",
       "operations": [
         {
@@ -634,6 +769,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -723,21 +867,48 @@
             }
           }
         },
-        "isBridgeToken": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsBridgeToken",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "themeScope": {
+        "lastModified": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastModified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ThemeScope",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "tokenCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TokenCategory",
           "required": true,
           "typeClasses": []
         },
@@ -784,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/cloud-kotoba-dds under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BotWorkspace": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -903,11 +1066,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "botComponents",
+          "apiName": "boundComponents",
           "cardinality": "MANY",
-          "displayName": "botComponents",
-          "linkTypeRid": "ri.BotWorkspace.workspace-contains-bot.UiComponent",
+          "displayName": "boundComponents",
+          "linkTypeRid": "ri.BotWorkspace.bot-workspace-binds-component.UiComponent",
           "objectTypeApiName": "UiComponent",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governingContracts",
+          "cardinality": "ONE",
+          "displayName": "governingContracts",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InteractionContract.interaction-contract-governs-workspace.BotWorkspace",
+          "objectTypeApiName": "InteractionContract",
           "status": "ACTIVE"
         }
       ],
@@ -915,7 +1087,7 @@
         "aliases": [],
         "apiName": "BotWorkspace",
         "datasources": [],
-        "description": "A workspace configuration for composing and managing bot interactions within the Kotoba app.",
+        "description": "A workspace configuration for a Kotoba bot, including component bindings and interaction rules.",
         "displayName": "Bot Workspace",
         "icon": {
           "color": "#2D72D2",
@@ -925,12 +1097,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "botCount": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BotWorkspace.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "componentCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "BotCount",
-            "rid": "ri.BotWorkspace.botCount",
+            "displayName": "ComponentCount",
+            "rid": "ri.BotWorkspace.componentCount",
             "status": {
               "type": "active"
             },
@@ -1009,6 +1193,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BotWorkspace.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.BotWorkspace.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BotWorkspace.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1044,6 +1264,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workspaceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkspaceType",
+            "rid": "ri.BotWorkspace.workspaceType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.BotWorkspace",
@@ -1055,7 +1287,7 @@
     "DesignRule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1064,10 +1296,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "applicableComponents",
+          "apiName": "constrainedComponents",
           "cardinality": "MANY",
-          "displayName": "applicableComponents",
-          "linkTypeRid": "ri.DesignRule.rule-applies-to-component.UiComponent",
+          "displayName": "constrainedComponents",
+          "linkTypeRid": "ri.DesignRule.design-rule-constrains-component.UiComponent",
           "objectTypeApiName": "UiComponent",
           "status": "ACTIVE"
         }
@@ -1076,7 +1308,7 @@
         "aliases": [],
         "apiName": "DesignRule",
         "datasources": [],
-        "description": "A single design rule from the design-rules.md specification governing UI behavior.",
+        "description": "A governance rule constraining design decisions within the DDS (e.g. no duplicate display, prioritize primary task).",
         "displayName": "Design Rule",
         "icon": {
           "color": "#2D72D2",
@@ -1086,6 +1318,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DesignRule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1110,12 +1354,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enforcedSince": {
+          "enforcedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EnforcedSince",
-            "rid": "ri.DesignRule.enforcedSince",
+            "displayName": "EnforcedAt",
+            "rid": "ri.DesignRule.enforcedAt",
             "status": {
               "type": "active"
             },
@@ -1158,12 +1402,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isMandatory": {
+          "isEnforced": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsMandatory",
-            "rid": "ri.DesignRule.isMandatory",
+            "displayName": "IsEnforced",
+            "rid": "ri.DesignRule.isEnforced",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DesignRule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DesignRule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1182,12 +1450,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ruleText": {
+          "ruleName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RuleText",
-            "rid": "ri.DesignRule.ruleText",
+            "displayName": "RuleName",
+            "rid": "ri.DesignRule.ruleName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Severity",
+            "rid": "ri.DesignRule.severity",
             "status": {
               "type": "active"
             },
@@ -1228,7 +1508,7 @@
     "DesignToken": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1237,21 +1517,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "usedByComponents",
+          "apiName": "componentsUsing",
           "cardinality": "ONE",
-          "displayName": "usedByComponents",
+          "displayName": "componentsUsing",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.UiComponent.component-uses-token.DesignToken",
           "objectTypeApiName": "UiComponent",
           "status": "ACTIVE"
         },
         {
-          "apiName": "definedByThemes",
+          "apiName": "profilesMapping",
           "cardinality": "ONE",
-          "displayName": "definedByThemes",
+          "displayName": "profilesMapping",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ThemeProfile.theme-defines-token.DesignToken",
+          "linkTypeRid": "ri.ThemeProfile.theme-profile-maps-token.DesignToken",
           "objectTypeApiName": "ThemeProfile",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.cloud-kotoba-dds-to-repository-anchor.DesignToken",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.cloud-kotoba-dds-to-canonical-parent.DesignToken",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1259,7 +1557,7 @@
         "aliases": [],
         "apiName": "DesignToken",
         "datasources": [],
-        "description": "A single design token in the --hig-* contract used across light, dark, and system themes.",
+        "description": "A single design token (HIG contract variable) used across the Kotoba app design system.",
         "displayName": "Design Token",
         "icon": {
           "color": "#2D72D2",
@@ -1269,6 +1567,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DesignToken.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1329,24 +1639,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isBridgeToken": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsBridgeToken",
-            "rid": "ri.DesignToken.isBridgeToken",
+            "displayName": "IsActive",
+            "rid": "ri.DesignToken.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "themeScope": {
+          "lastModified": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModified",
+            "rid": "ri.DesignToken.lastModified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ThemeScope",
-            "rid": "ri.DesignToken.themeScope",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DesignToken.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DesignToken.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tokenCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TokenCategory",
+            "rid": "ri.DesignToken.tokenCategory",
             "status": {
               "type": "active"
             },
@@ -1411,7 +1757,7 @@
     "InteractionContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1420,11 +1766,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedComponents",
+          "apiName": "governedWorkspaces",
           "cardinality": "MANY",
-          "displayName": "governedComponents",
-          "linkTypeRid": "ri.InteractionContract.contract-governs-component.UiComponent",
-          "objectTypeApiName": "UiComponent",
+          "displayName": "governedWorkspaces",
+          "linkTypeRid": "ri.InteractionContract.interaction-contract-governs-workspace.BotWorkspace",
+          "objectTypeApiName": "BotWorkspace",
           "status": "ACTIVE"
         }
       ],
@@ -1432,7 +1778,7 @@
         "aliases": [],
         "apiName": "InteractionContract",
         "datasources": [],
-        "description": "A machine-readable contract defining user interaction rules and state transitions for a component.",
+        "description": "A machine-readable contract defining permitted user interactions and their preconditions.",
         "displayName": "Interaction Contract",
         "icon": {
           "color": "#2D72D2",
@@ -1442,12 +1788,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actionCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ActionCount",
-            "rid": "ri.InteractionContract.actionCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InteractionContract.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1460,6 +1806,18 @@
             },
             "displayName": "ContractName",
             "rid": "ri.InteractionContract.contractName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contractType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContractType",
+            "rid": "ri.InteractionContract.contractType",
             "status": {
               "type": "active"
             },
@@ -1484,6 +1842,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.InteractionContract.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enforcedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EnforcedAt",
+            "rid": "ri.InteractionContract.enforcedAt",
             "status": {
               "type": "active"
             },
@@ -1538,12 +1908,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdated": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastUpdated",
-            "rid": "ri.InteractionContract.lastUpdated",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InteractionContract.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InteractionContract.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1584,7 +1966,7 @@
     "ThemeProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1593,10 +1975,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "definedTokens",
+          "apiName": "mappedTokens",
           "cardinality": "MANY",
-          "displayName": "definedTokens",
-          "linkTypeRid": "ri.ThemeProfile.theme-defines-token.DesignToken",
+          "displayName": "mappedTokens",
+          "linkTypeRid": "ri.ThemeProfile.theme-profile-maps-token.DesignToken",
           "objectTypeApiName": "DesignToken",
           "status": "ACTIVE"
         }
@@ -1605,7 +1987,7 @@
         "aliases": [],
         "apiName": "ThemeProfile",
         "datasources": [],
-        "description": "A complete theme configuration including token overrides, stylesheet, and script bundle.",
+        "description": "A theme profile (light, dark, system) that maps design tokens to visual presentation.",
         "displayName": "Theme Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1615,6 +1997,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.ThemeProfile.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ThemeProfile.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1687,6 +2093,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ThemeProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "profileName": {
             "dataType": {
               "type": "string"
@@ -1699,12 +2117,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "releasedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ReleasedAt",
-            "rid": "ri.ThemeProfile.releasedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ThemeProfile.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1757,7 +2175,7 @@
     "UiComponent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1766,37 +2184,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "usedTokens",
+          "apiName": "tokensUsed",
           "cardinality": "MANY",
-          "displayName": "usedTokens",
+          "displayName": "tokensUsed",
           "linkTypeRid": "ri.UiComponent.component-uses-token.DesignToken",
           "objectTypeApiName": "DesignToken",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingContract",
+          "apiName": "workspacesBinding",
           "cardinality": "ONE",
-          "displayName": "governingContract",
+          "displayName": "workspacesBinding",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InteractionContract.contract-governs-component.UiComponent",
-          "objectTypeApiName": "InteractionContract",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hostWorkspace",
-          "cardinality": "ONE",
-          "displayName": "hostWorkspace",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BotWorkspace.workspace-contains-bot.UiComponent",
+          "linkTypeRid": "ri.BotWorkspace.bot-workspace-binds-component.UiComponent",
           "objectTypeApiName": "BotWorkspace",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governedRules",
+          "apiName": "constrainingRules",
           "cardinality": "ONE",
-          "displayName": "governedRules",
+          "displayName": "constrainingRules",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DesignRule.rule-applies-to-component.UiComponent",
+          "linkTypeRid": "ri.DesignRule.design-rule-constrains-component.UiComponent",
           "objectTypeApiName": "DesignRule",
           "status": "ACTIVE"
         }
@@ -1805,7 +2214,7 @@
         "aliases": [],
         "apiName": "UiComponent",
         "datasources": [],
-        "description": "A reusable conversational or shell UI component defined in the cloud-kotoba-dds design system.",
+        "description": "A reusable UI component in the Kotoba design system (chat, shell, graph, code, etc.).",
         "displayName": "UI Component",
         "icon": {
           "color": "#2D72D2",
@@ -1815,12 +2224,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.UiComponent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "componentName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ComponentName",
             "rid": "ri.UiComponent.componentName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "componentVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ComponentVersion",
+            "rid": "ri.UiComponent.componentVersion",
             "status": {
               "type": "active"
             },
@@ -1887,24 +2320,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeprecated": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDeprecated",
-            "rid": "ri.UiComponent.isDeprecated",
+            "displayName": "IsPublished",
+            "rid": "ri.UiComponent.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.UiComponent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.UiComponent.lastModified",
+            "displayName": "PublishedAt",
+            "rid": "ri.UiComponent.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.UiComponent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1953,54 +2410,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "cloudKotobaDdsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "cloudKotobaDdsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.cloud-kotoba-dds-to-repository-anchor.DesignToken",
+          "objectTypeApiName": "DesignToken",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "cloudKotobaDdsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "cloudKotobaDdsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.cloud-kotoba-dds-to-canonical-parent.DesignToken",
+          "objectTypeApiName": "DesignToken",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiCloudKotobaDds",
-    "description": "Ontology for the Kotoba conversational app design system, covering UI components, interaction contracts, design tokens, and theme management.",
+    "description": "Ontology for the Kotoba conversational app design system, governing design tokens, UI components, interaction contracts, theme profiles, and bot workspaces.",
     "displayName": "Cloud Kotoba DDS Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-cloud-kotoba-dds-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

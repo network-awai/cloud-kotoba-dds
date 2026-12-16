@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateThemeProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,17 +59,23 @@ export namespace activateThemeProfile {
       nullable: false;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     profileName: {
       displayName: 'ProfileName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    releasedAt: {
-      displayName: 'ReleasedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     tokenCount: {
       displayName: 'TokenCount';
@@ -80,9 +98,13 @@ export namespace activateThemeProfile {
   };
 
   /**
-   * Set a theme profile as the active default, deactivating the current one.
+   * Activates a theme profile as the current default, deactivating any previously active profile.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,9 +117,11 @@ export namespace activateThemeProfile {
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly profileName: ActionParam.PrimitiveType<'string'>;
 
-    readonly releasedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly tokenCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -109,7 +133,7 @@ export namespace activateThemeProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Set a theme profile as the active default, deactivating the current one.
+     * Activates a theme profile as the current default, deactivating any previously active profile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateThemeProfile.Params,
@@ -124,20 +148,23 @@ export namespace activateThemeProfile {
 }
 
 /**
- * Set a theme profile as the active default, deactivating the current one.
+ * Activates a theme profile as the current default, deactivating any previously active profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} profileName
- * @param {ActionParam.PrimitiveType<"timestamp">} [releasedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} tokenCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace activateThemeProfile {
 export interface activateThemeProfile extends ActionDefinition<activateThemeProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateThemeProfile';
-    description: 'Set a theme profile as the active default, deactivating the current one.';
+    description: 'Activates a theme profile as the current default, deactivating any previously active profile.';
     displayName: 'Activate Theme Profile';
     modifiedEntities: {
       ThemeProfile: {

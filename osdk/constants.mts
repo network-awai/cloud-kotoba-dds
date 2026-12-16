@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-cloud-kotoba
 export const ONTOLOGY_NAMESPACE = "network.awai.cloudkotobadds" as const;
 export const ONTOLOGY_API_NAME = "networkAwaiCloudKotobaDds" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Cloud Kotoba DDS Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the Kotoba conversational app design system, covering UI components, interaction contracts, design tokens, and theme management." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for the Kotoba conversational app design system, governing design tokens, UI components, interaction contracts, theme profiles, and bot workspaces." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "cloudKotobaDdsToRepositoryAnchor",
+    "fromObject": "DesignToken",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "cloudKotobaDdsToCanonicalParent",
+    "fromObject": "DesignToken",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 15 as const;
 export const SDK_PACKAGE_NAME = "@itonami/cloud-kotoba-dds-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,24 +39,16 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "UiComponent": "entityId",
   "DesignToken": "entityId",
+  "UiComponent": "entityId",
   "InteractionContract": "entityId",
   "ThemeProfile": "entityId",
   "BotWorkspace": "entityId",
   "DesignRule": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "promote-component-version": {
-    "objectType": "UiComponent",
-    "primaryKey": "entityId"
-  },
   "activate-theme-profile": {
     "objectType": "ThemeProfile",
-    "primaryKey": "entityId"
-  },
-  "enforce-interaction-contract": {
-    "objectType": "InteractionContract",
     "primaryKey": "entityId"
   },
   "publish-bot-workspace": {
@@ -43,6 +57,14 @@ export const ACTION_BINDINGS = {
   },
   "retire-design-token": {
     "objectType": "DesignToken",
+    "primaryKey": "entityId"
+  },
+  "enforce-interaction-contract": {
+    "objectType": "InteractionContract",
+    "primaryKey": "entityId"
+  },
+  "promote-component-version": {
+    "objectType": "UiComponent",
     "primaryKey": "entityId"
   }
 } as const;

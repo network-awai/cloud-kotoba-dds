@@ -14,7 +14,9 @@ export {
   BotWorkspace,
   DesignRule,
   DesignToken,
+  RepositoryAnchor,
   InteractionContract,
+  SekaiShushuDomain,
   ThemeProfile,
   UiComponent,
 } from './ontology/objects.js';

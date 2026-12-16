@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { UiComponent } from './UiComponent.js';
 import type { ThemeProfile } from './ThemeProfile.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +20,36 @@ import type {
 
 export namespace DesignToken {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isBridgeToken'
-    | 'themeScope'
+    | 'isActive'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'tokenCategory'
     | 'tokenName'
     | 'tokenValue'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly definedByThemes: $SingleLinkAccessor<ThemeProfile>;
-    readonly usedByComponents: $SingleLinkAccessor<UiComponent>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly componentsUsing: $SingleLinkAccessor<UiComponent>;
+    readonly profilesMapping: $SingleLinkAccessor<ThemeProfile>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +83,33 @@ export namespace DesignToken {
     /**
      *   property status: active
      *
-     *   display name: 'IsBridgeToken'
+     *   display name: 'IsActive'
      */
-    readonly isBridgeToken: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThemeScope'
+     *   display name: 'LastModified'
      */
-    readonly themeScope: $PropType['string'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TokenCategory'
+     */
+    readonly tokenCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +164,7 @@ export interface DesignToken extends $ObjectTypeDefinition {
     strictProps: DesignToken.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DesignToken';
-    description: 'A single design token in the --hig-* contract used across light, dark, and system themes.';
+    description: 'A single design token (HIG contract variable) used across the Kotoba app design system.';
     displayName: 'Design Token';
     icon: {
       type: 'blueprint';
@@ -141,19 +173,27 @@ export interface DesignToken extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      definedByThemes: $ObjectMetadata.Link<ThemeProfile, false>;
-      usedByComponents: $ObjectMetadata.Link<UiComponent, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      componentsUsing: $ObjectMetadata.Link<UiComponent, false>;
+      profilesMapping: $ObjectMetadata.Link<ThemeProfile, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,15 +227,33 @@ export interface DesignToken extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBridgeToken'
+       *   display name: 'IsActive'
        */
-      isBridgeToken: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThemeScope'
+       *   display name: 'LastModified'
        */
-      themeScope: $PropertyDef<'string', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TokenCategory'
+       */
+      tokenCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

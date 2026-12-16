@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DesignToken } from './DesignToken.js';
-import type { InteractionContract } from './InteractionContract.js';
 import type { BotWorkspace } from './BotWorkspace.js';
 import type { DesignRule } from './DesignRule.js';
 import type {
@@ -20,32 +19,47 @@ import type {
 
 export namespace UiComponent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'componentName'
+    | 'componentVersion'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeprecated'
-    | 'lastModified'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'sourcePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedRules: $SingleLinkAccessor<DesignRule>;
-    readonly governingContract: $SingleLinkAccessor<InteractionContract>;
-    readonly hostWorkspace: $SingleLinkAccessor<BotWorkspace>;
-    readonly usedTokens: DesignToken.ObjectSet;
+    readonly constrainingRules: $SingleLinkAccessor<DesignRule>;
+    readonly tokensUsed: DesignToken.ObjectSet;
+    readonly workspacesBinding: $SingleLinkAccessor<BotWorkspace>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ComponentName'
      */
     readonly componentName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentVersion'
+     */
+    readonly componentVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +93,27 @@ export namespace UiComponent {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeprecated'
+     *   display name: 'IsPublished'
      */
-    readonly isDeprecated: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,7 +162,7 @@ export interface UiComponent extends $ObjectTypeDefinition {
     strictProps: UiComponent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'UiComponent';
-    description: 'A reusable conversational or shell UI component defined in the cloud-kotoba-dds design system.';
+    description: 'A reusable UI component in the Kotoba design system (chat, shell, graph, code, etc.).';
     displayName: 'UI Component';
     icon: {
       type: 'blueprint';
@@ -145,16 +171,15 @@ export interface UiComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedRules: $ObjectMetadata.Link<DesignRule, false>;
-      governingContract: $ObjectMetadata.Link<InteractionContract, false>;
-      hostWorkspace: $ObjectMetadata.Link<BotWorkspace, false>;
-      usedTokens: $ObjectMetadata.Link<DesignToken, true>;
+      constrainingRules: $ObjectMetadata.Link<DesignRule, false>;
+      tokensUsed: $ObjectMetadata.Link<DesignToken, true>;
+      workspacesBinding: $ObjectMetadata.Link<BotWorkspace, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +188,21 @@ export interface UiComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ComponentName'
        */
       componentName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentVersion'
+       */
+      componentVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +236,27 @@ export interface UiComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeprecated'
+       *   display name: 'IsPublished'
        */
-      isDeprecated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
