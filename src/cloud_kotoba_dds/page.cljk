@@ -1,0 +1,44 @@
+(ns cloud-kotoba-dds.page
+  "Standalone full-HTML document builder for cloud-kotoba-dds.
+   Emits viewport, color-scheme light/dark, AWAI-4144 theme-color tags,
+   and standalone skin/token/primitive stylesheets."
+  (:require [html.core :as html]
+            [cloud-kotoba-dds.tokens :as tokens]
+            [cloud-kotoba-dds.primitives :as ui]))
+
+(defn page
+  "Build a standalone HTML document hiccup tree.
+   opts: :title :description :lang (default \"ja\") :css :app-css :head :google-fonts? :dark? (default true)"
+  [{:keys [title description lang css app-css head google-fonts? dark?]
+    :or {lang "ja" dark? true}} & body]
+  [:html {:lang lang}
+   (into
+    [:head
+     [:meta {:charset "utf-8"}]
+     [:meta {:name "viewport" :content "width=device-width, initial-scale=1, viewport-fit=cover"}]
+     [:meta {:name "color-scheme" :content (if dark? "light dark" "light")}]
+     (if dark?
+       (list [:meta {:name "theme-color" :content "#f6f3ec"
+                     :media "(prefers-color-scheme: light)"}]
+             [:meta {:name "theme-color" :content "#101918"
+                     :media "(prefers-color-scheme: dark)"}])
+       [:meta {:name "theme-color" :content "#f6f3ec"}])
+     [:title (or title "")]
+     (when description [:meta {:name "description" :content description}])
+     (when google-fonts?
+       (list [:link {:rel "preconnect" :href "https://fonts.googleapis.com"}]
+             [:link {:rel "preconnect" :href "https://fonts.gstatic.com" :crossorigin "anonymous"}]
+             [:link {:rel "stylesheet"
+                     :href "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..700&display=swap"}]))
+     [:style (str tokens/skin-css "\n"
+                  tokens/css "\n"
+                  ui/css "\n"
+                  (when (seq css) (str css "\n"))
+                  (or app-css ""))]]
+    (or head []))
+   (into [:body] body)])
+
+(defn ->page
+  "Render hiccup document to a full HTML5 string with doctype."
+  [opts & body]
+  (str "<!DOCTYPE html>\n" (html/->html (apply page opts body))))

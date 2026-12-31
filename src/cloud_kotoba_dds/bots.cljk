@@ -19,13 +19,9 @@
    statuses, dates, counts), the Bot avatar hydration (`cloud-kotoba-dds.bot`),
    ids, event bindings, routing, and what a click does. No state lives here.
 
-   Theme: the stylesheet is written on `--hig-*` / DADS semantic tokens, so it
-   follows `jp-go-dds.dark` (OS preference, `[data-theme]`) and any host
-   appearance layer that inverts the primitives. The three dark surface lifts
-   use `light-dark()` over the `--dds-light-*` snapshot names that layer
-   emits — they are DERIVED from the grey ramp (`color-mix`), never new
-   literals — so a host that draws its own dark palette by hand does not
-   need to draw this pattern again.
+   Theme: the stylesheet is written on standalone AWAI-4144 semantic tokens
+   and `--ck-surface-*` / `--hig-*` aliases, so it follows OS preference and
+   `[data-theme]` automatically with zero raw literals.
 
    Every element carries a `data-ck-bots` hook the host may target; class
    names are the styling contract and stay stable across versions.

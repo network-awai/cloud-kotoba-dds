@@ -46,8 +46,8 @@
    "検証" "Verification" "共有範囲" "Access" "最新を追うリンクとの違い" "How is a name link different?"
    "← 会話へ戻る" "← Back to conversation"
    "独自に描き直さないための、共有部品。" "Shared components, without reinvention."
-   "DADS の基礎部品と、Kotoba が所有するアプリのパターンを分ける。" "DADS foundations, with app patterns owned by Kotoba."
-   "jp-go-dds / 再利用" "jp-go-dds / reused" "cloud-kotoba-dds / 提案" "cloud-kotoba-dds / proposed"
+   "AWAI-4144 の基礎トークンと、Kotoba が所有するアプリのパターンを分ける。" "AWAI-4144 semantic tokens, with app patterns owned by Kotoba."
+   "cloud-kotoba-dds / 基礎" "cloud-kotoba-dds / foundation" "cloud-kotoba-dds / 提案" "cloud-kotoba-dds / proposed"
    "基本操作" "Basic actions" "会話の見本へ" "Open workspace" "アカウント入口" "Account entry"
    "成果物へのリンク" "Content link" "状態の語彙" "State vocabulary" "○ 待機" "○ Idle" "◌ 実行中" "◌ Running"
    "✓ 完了" "✓ Complete" "! 対応が必要" "! Action needed"
@@ -158,8 +158,8 @@
 (doseq [b (all "[data-open-dialog]")] (on b "click" #(open-sheet! b)))
 (doseq [b (all "[data-close-dialog]")] (on b "click" close-sheet!))
 (on ($ "#account-sheet") "close" (fn [] (when @opener (.focus @opener))))
-;; DADS handles Escape inside its own menu. Once the popup is closed, the
-;; enclosing dialog owns Escape; do not let the opener swallow it forever.
+;; cloud-kotoba-dds handles Escape inside its own language popup. Once the popup
+;; is closed, the enclosing dialog owns Escape; do not let the opener swallow it forever.
 (.addEventListener ($ "#account-sheet") "keydown"
   (fn [e]
     (when (and (= (.-key e) "Escape")

@@ -21,8 +21,8 @@
 (defn message-list [attrs]
   [:div (merge {:role "region" :tabindex 0 :data-ck-chat "messages"} attrs)])
 (defn prompt [attrs]
-  [:textarea (merge {:class "dads-textarea" :rows 2 :data-ck-chat "prompt"} attrs)])
+  [:textarea (merge {:class "ck-textarea" :rows 2 :data-ck-chat "prompt"} attrs)])
 (defn model-select [attrs options]
-  (into [:select (merge {:class "dads-select" :data-ck-chat "model"} attrs)]
+  (into [:select (merge {:class "ck-select" :data-ck-chat "model"} attrs)]
         (map (fn [{:keys [id label disabled?]}]
                [:option (cond-> {:value id} disabled? (assoc :disabled true)) label]) options)))

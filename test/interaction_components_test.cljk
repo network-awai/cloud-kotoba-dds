@@ -1,7 +1,7 @@
 (ns interaction-components-test
   "tokens / menu / status — the interaction layer shared out of the products.
 
-    kbb --backend sci --classpath src:test:../jp-go-digital-design-system/src:../text/src:../shinkansen/src test/interaction_components_test.cljk"
+    kbb --backend sci --classpath src:test:../text/src:../shinkansen/src test/interaction_components_test.cljk"
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [kotoba.lang.text :as str]
             [cloud-kotoba-dds.tokens :as ck]
@@ -12,8 +12,7 @@
             [cloud-kotoba-dds.composer :as composer]
             [cloud-kotoba-dds.thread :as thread]
             [cloud-kotoba-dds.bots :as bots]
-            [shinkansen.interaction :as interaction]
-            [jp-go-dds.tokens :as tokens]))
+            [shinkansen.interaction :as interaction]))
 
 (defn- flat [h] (tree-seq (fn [x] (or (vector? x) (seq? x))) seq h))
 (defn- attrs-of [h] (->> (flat h) (filter map?) vec))
@@ -23,8 +22,10 @@
 (deftest tokens-are-the-one-place-colour-is-derived
   (is (<= 20 (count ck/names)) (pr-str ck/names))
   (is (empty? (re-seq #"#[0-9a-fA-F]{3,8}\b" ck/css)) "no colour literal in the token layer")
-  (is (= 4 (count (re-seq #"light-dark\(" ck/css))) "the four surface lifts live here (ground / raised / hover / border)")
-  (is (empty? (remove (set (keys tokens/hig->dads)) (hig-asked ck/css))) "every --hig-* the tokens read is carried by the bridge")
+  (doseq [needle ["--ck-surface-ground:var(--paper)" "--ck-surface-raised:var(--surface)"
+                  "--ck-surface-border:var(--line)" "--ck-accent:var(--action)"]]
+    (is (str/includes? ck/css needle) needle))
+  (is (empty? (remove (set (keys ck/hig-tokens)) (hig-asked ck/css))) "every --hig-* the tokens read is carried by the bridge")
   (is (str/includes? ck/css "prefers-reduced-motion") "motion has a floor"))
 
 (deftest components-read-tokens-not-values
@@ -37,7 +38,7 @@
             ;; bots-css's own aliases are defined in bots-css itself
             unknown (remove #(str/starts-with? % "--ck-bots-") unknown)]
         (is (empty? unknown) (str "reads --ck-* the token layer does not define: " (pr-str unknown))))
-      (is (empty? (remove (set (keys tokens/hig->dads)) (hig-asked css))) "every --hig-* is carried by the bridge"))))
+      (is (empty? (remove (set (keys ck/hig-tokens)) (hig-asked css))) "every --hig-* is carried by the bridge"))))
 
 (deftest floating-menu-is-a-menu
   (let [v (menu/floating {:id "m" :label "Bot の操作"

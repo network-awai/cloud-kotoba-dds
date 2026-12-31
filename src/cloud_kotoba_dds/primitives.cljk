@@ -1,0 +1,282 @@
+(ns cloud-kotoba-dds.primitives
+  "Standalone Hiccup UI primitives and layout helpers on AWAI-4144 semantic tokens.
+   Zero upstream design-system dependencies; zero raw hex literals."
+  (:require [kotoba.lang.text :as str]))
+
+(defn- heading-tag [level]
+  (keyword (str "h" level)))
+
+(defn- normalize-variant [v]
+  (case v
+    (:solid-fill :solid "solid-fill" "solid") "solid"
+    (:outline "outline") "outline"
+    (:text "text") "text"
+    "solid"))
+
+(defn button
+  "Standalone button primitive (`.ck-btn`). Accepts `:variant` or `:type`
+   (:solid|:solid-fill|:outline|:text, default :solid), `:size` (\"lg\"|\"md\"|\"sm\"|\"xs\"),
+   `:href` (renders `<a>`), `:submit?`, `:disabled`, `:id`, `:aria-label`, `:attrs`."
+  ([label] (button label {}))
+  ([label {:keys [variant type size href submit? disabled id aria-label]
+           extra :attrs
+           :or {size "md"}}]
+   (let [resolved (normalize-variant (or variant type :solid))
+         attrs (cond-> (merge (or extra {})
+                              {:class "ck-btn"
+                               :data-variant resolved
+                               :data-size size})
+                 id (assoc :id id)
+                 aria-label (assoc :aria-label aria-label))]
+     (if href
+       [:a (assoc attrs :href href) label]
+       [:button (cond-> (assoc attrs :type (if submit? "submit" "button"))
+                  disabled (assoc :disabled true))
+        label]))))
+
+(defn heading
+  "Standalone heading primitive (`.ck-heading`), levels 1-6."
+  ([level text] (heading level text {}))
+  ([level text {:keys [size id]
+                :or {size (get {1 "45" 2 "32" 3 "24" 4 "20" 5 "18" 6 "16"} level "20")}}]
+   [(heading-tag level)
+    (cond-> {:class "ck-heading" :data-size size} id (assoc :id id))
+    text]))
+
+(defn input-text
+  "Standalone text input wrapped in `.ck-input-wrap`."
+  [{:keys [size] :or {size "md"} :as opts}]
+  [:span {:class "ck-input-wrap"}
+   [:input (-> opts
+               (dissoc :size)
+               (assoc :class "ck-input" :data-size size)
+               (update :type #(or % "text")))]])
+
+(defn textarea
+  "Standalone textarea wrapped in `.ck-textarea-wrap`."
+  [{:keys [rows] :or {rows 4} :as opts}]
+  [:span {:class "ck-textarea-wrap"}
+   [:textarea (-> opts (assoc :class "ck-textarea" :rows rows))]])
+
+(defn select
+  "Standalone select wrapped in `.ck-select-wrap`. `options` are `[value label]` pairs.
+   Empty/nil value renders a disabled selected placeholder; `:value` selects by string equality."
+  [{:keys [id name size required disabled aria-describedby value error attrs]
+    :or {size "md"}}
+   options]
+  [:span {:class "ck-select-wrap"}
+   [:span {:class "ck-select__control"}
+    (into [:select (cond-> (merge {:class "ck-select" :data-size size} attrs)
+                     id (assoc :id id)
+                     name (assoc :name name)
+                     required (assoc :required true)
+                     disabled (assoc :disabled true)
+                     aria-describedby (assoc :aria-describedby aria-describedby))]
+          (map (fn [[v label]]
+                 (cond
+                   (or (nil? v) (= "" v))
+                   [:option {:value "" :disabled true :selected true} label]
+                   (and (some? value) (= (str v) (str value)))
+                   [:option {:value v :selected true} label]
+                   :else
+                   [:option {:value v} label]))
+               options))
+    [:svg {:class "ck-select__chevron" :width 16 :height 16
+           :viewBox "0 0 24 24" :aria-hidden "true"}
+     [:path {:d "M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" :fill "currentcolor"}]]]
+   (when error
+     [:span {:class "ck-field__error"} error])])
+
+(defn form-field
+  "Label + optional requirement/status/support + control + optional error."
+  [{:keys [label for support status requirement required? size support-id error error-id]
+    :or {size "md"}} control]
+  [:div {:class "ck-field" :data-size size}
+   [:label (cond-> {:class "ck-field__label"} for (assoc :for for))
+    label
+    (when requirement
+      [:span {:class "ck-field__req" :data-required (if required? "true" "false")}
+       requirement])
+    (when status
+      [:span {:class "ck-field__status"} status])]
+   (when support
+     [:p (cond-> {:class "ck-field__support"} support-id (assoc :id support-id))
+      support])
+   [:div control]
+   (when error
+     [:p {:class "ck-field__error" :id (or error-id (str for "-error"))} error])])
+
+(defn modal-dialog
+  "Standalone modal `<dialog>` wired to `cloud-kotoba-dds.behavior` (`data-behavior=\"dialog\"`)."
+  [{:keys [id heading heading-level actions close-label scroll backdrop-click attrs]
+    :or {heading-level 2 close-label "閉じる"}} & body]
+  (let [title-id (str id "-title")]
+    [:dialog (merge attrs (cond-> {:id id :class "ck-dialog" :aria-labelledby title-id :data-behavior "dialog"}
+                            scroll (assoc :data-scroll scroll)
+                            (= backdrop-click :close) (assoc :data-backdrop-click "close")))
+     [:div {:class "ck-dialog__panel"}
+      [:div {:class "ck-dialog__header"}
+       [(heading-tag heading-level) {:id title-id :class "ck-dialog__heading" :tabindex "-1" :autofocus true} heading]
+       [:button {:class "ck-dialog__close" :type "button" :command "close" :commandfor id}
+        [:svg {:class "ck-dialog__close-icon" :width 20 :height 20 :viewBox "0 0 24 24" :aria-hidden "true"}
+         [:path {:d "m6.4 18.6-1-1 5.5-5.6-5.6-5.6 1.1-1 5.6 5.5 5.6-5.6 1 1.1L13 12l5.6 5.6-1 1L12 13l-5.6 5.6Z"
+                 :fill "currentcolor"}]]
+        close-label]]
+      (into [:div {:class "ck-dialog__body"}] body)
+      (when (seq actions)
+        (into [:div {:class "ck-dialog__actions"}] actions))]]))
+
+(defn language-selector
+  "Standalone language selector emitting the `[data-language-selector*]` contract."
+  [{:keys [id-prefix current languages size style text-weight attrs opener-label search-label empty-label]
+    :or {id-prefix "language-selector" size "sm" style "text"
+         text-weight "normal" search-label "Search languages" empty-label "No matching languages"}}]
+  (let [opener-id (str id-prefix "-opener")
+        popup-id (str id-prefix "-popup")
+        current (some-> current name)
+        current-label (or opener-label
+                          (:label (first (filter #(= current (name (:code %))) languages)))
+                          "Language")]
+    [:div (merge {:class "ck-lang-selector" :data-language-selector true} attrs)
+     [:button {:id opener-id
+               :class "ck-lang-selector__opener"
+               :type "button"
+               :data-language-selector-opener true
+               :aria-label (str "Language: " current-label)
+               :aria-controls popup-id
+               :aria-expanded "false"
+               :data-size size
+               :data-style style
+               :data-text-weight text-weight}
+      [:svg {:class "ck-lang-selector__icon"
+             :width 20 :height 20 :viewBox "0 0 24 24"
+             :fill "currentcolor" :aria-hidden "true"}
+       [:path {:d "M12 21.5A9.5 9.5 0 0 1 2.5 12c0-5.2 4.3-9.5 9.5-9.5s9.6 4.3 9.5 9.5c0 5.2-4.3 9.5-9.5 9.5Zm0-1.5c1-1.3 1.7-2.8 2.1-4.3H10c.4 1.5 1 3 2.1 4.3Zm-2-.3c-.8-1.2-1.4-2.6-1.7-4H5c1 2 3 3.5 5.2 4Zm4 0c2.2-.5 4-2 5-4h-3.3c-.4 1.4-1 2.8-1.8 4Zm-9.7-5.5H8a13 13 0 0 1 0-4.4H4.3a8 8 0 0 0 0 4.4Zm5.2 0h5c.2-1.5.2-3 0-4.4h-5c-.2 1.5-.2 3 0 4.4Zm6.5 0h3.7a8 8 0 0 0 0-4.4H16c.2 1.5.2 3 0 4.4Zm-.3-5.9H19c-1-2-3-3.5-5.2-4 .8 1.2 1.4 2.6 1.8 4Zm-5.8 0H14A12 12 0 0 0 12 4a12 12 0 0 0-2.1 4.3Zm-5 0h3.4c.4-1.4 1-2.8 1.8-4-2.3.5-4.1 2-5.2 4Z"}]]
+      [:span {:data-language-selector-current true} current-label]
+      [:svg {:class "ck-lang-selector__arrow"
+             :width 16 :height 16 :viewBox "0 0 24 24"
+             :fill "currentcolor" :aria-hidden "true"}
+       [:path {:d "m20.5 6.6-8 8-8-8L3.1 8l9.4 9.4L21.9 8l-1.4-1.4Z"}]]]
+     [:div {:id popup-id :class "ck-lang-selector__popup"
+            :data-language-selector-popup true :hidden true}
+      (when (> (count languages) 6)
+        [:input {:type "search" :class "ck-input ck-lang-selector__search"
+                 :data-language-selector-search true :aria-label search-label
+                 :placeholder search-label :autocomplete "off" :spellcheck "false"}])
+      [:p {:data-language-selector-empty true :role "status" :hidden true} empty-label]
+      (into
+       [:ul {:class "ck-lang-selector__menu" :data-language-selector-menu true}]
+       (map
+        (fn [{:keys [code label href aliases]}]
+          (let [code (name code)
+                selected? (= current code)]
+            [:li
+             [:a (cond-> {:class "ck-lang-selector__item"
+                          :data-language-selector-item true
+                          :data-language-selector-keywords (str code " " label " " aliases)
+                          :href href :lang code :hreflang code}
+                   selected? (assoc :data-current true
+                                    :aria-current "true"))
+              [:svg {:class "ck-lang-selector__check"
+                     :width 18 :height 18 :viewBox "0 0 24 24"
+                     :fill "currentcolor" :aria-hidden "true"}
+               [:path {:d "m9.5 18-5.7-5.7 1.5-1.4 4.2 4.3L18.7 6l1.4 1.4L9.5 18Z"}]]
+              [:bdi {:class "ck-lang-selector__label"} label]]]))
+        languages))]]))
+
+(defn container [& children] (into [:div {:class "ck-container"}] children))
+
+(defn section
+  [{:keys [title id]} & children]
+  (into [:section (cond-> {:class "ck-section"} id (assoc :id id))
+         (when title (heading 2 title {:size "32"}))]
+        children))
+
+(defn grid
+  [{:keys [min]} & children]
+  (into [:div (cond-> {:class "ck-grid"}
+                min (assoc :style {:--ck-grid-min min}))]
+        children))
+
+(defn stack [& children] (into [:div {:class "ck-stack"}] children))
+(defn row [& children] (into [:div {:class "ck-row"}] children))
+(defn card [& children] (into [:div {:class "ck-card"}] children))
+(defn visually-hidden [& children] (into [:span {:class "ck-visually-hidden"}] children))
+
+(def css
+  "Standalone styles for every primitive class on AWAI-4144 semantic tokens.
+   Zero raw hex literals."
+  (str
+   ".ck-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}"
+   ".ck-container{max-width:64rem;margin-inline:auto;padding-inline:max(1rem,env(safe-area-inset-left,0px)) max(1rem,env(safe-area-inset-right,0px))}"
+   ".ck-section{padding-block:2.5rem;border-top:1px solid var(--line)}"
+   ".ck-section:first-of-type{border-top:none}"
+   ".ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--ck-grid-min,16rem),100%),1fr));gap:1.5rem}"
+   ".ck-grid>*{min-width:0}"
+   ".ck-stack{display:flex;flex-direction:column;gap:var(--ck-stack-gap,1rem)}"
+   ".ck-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}"
+   ".ck-card{border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;background:var(--surface);color:var(--ink)}"
+   ".ck-hero{padding-block:3.5rem 2.5rem;text-align:center}"
+   ".ck-heading{margin:0 0 .75rem;color:var(--ink);font-family:var(--ck-font-sans);line-height:1.35;font-weight:700}"
+   ".ck-heading[data-size='45'],.ck-heading[data-size='32']{font-size:clamp(1.5rem,2.5vw,2rem)}"
+   ".ck-heading[data-size='28']{font-size:clamp(1.375rem,2vw,1.75rem)}"
+   ".ck-heading[data-size='24']{font-size:1.5rem}"
+   ".ck-heading[data-size='20']{font-size:1.25rem}"
+   ".ck-heading[data-size='18']{font-size:1.125rem}"
+   ".ck-heading[data-size='16']{font-size:1rem}"
+   ".ck-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.5rem 1rem;border-radius:var(--radius);border:1px solid var(--action);background:var(--action);color:var(--on-action);font:inherit;font-weight:600;line-height:1.25;text-decoration:none;cursor:pointer;touch-action:manipulation;box-sizing:border-box;transition:background-color var(--hig-motion-press,100ms),border-color var(--hig-motion-press,100ms)}"
+   ".ck-btn:hover{background:var(--action-hover);border-color:var(--action-hover)}"
+   ".ck-btn[data-variant='outline']{background:var(--surface);color:var(--action);border-color:var(--action)}"
+   ".ck-btn[data-variant='outline']:hover{background:color-mix(in srgb,var(--action) 10%,var(--surface))}"
+   ".ck-btn[data-variant='text']{background:transparent;color:var(--action);border-color:transparent}"
+   ".ck-btn[data-variant='text']:hover{background:color-mix(in srgb,var(--action) 10%,var(--surface))}"
+   ".ck-btn[data-size='sm'],.ck-btn[data-size='xs']{padding:.375rem .75rem;font-size:.875rem}"
+   ".ck-btn[data-size='lg']{padding:.75rem 1.5rem;font-size:1.0625rem}"
+   ".ck-btn:disabled{opacity:.55;cursor:not-allowed}"
+   ".ck-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}"
+   ".ck-input-wrap,.ck-textarea-wrap,.ck-select-wrap{display:block;width:100%}"
+   ".ck-input,.ck-textarea,.ck-select{width:100%;box-sizing:border-box;min-height:44px;padding:.625rem .875rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;line-height:1.5}"
+   ".ck-textarea{min-height:5.5rem;resize:vertical}"
+   ".ck-select__control{position:relative;display:block}"
+   ".ck-select{appearance:none;padding-inline-end:2.25rem;cursor:pointer}"
+   ".ck-select__chevron{position:absolute;inset-inline-end:.75rem;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}"
+   ".ck-input:focus-visible,.ck-textarea:focus-visible,.ck-select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}"
+   ".ck-field{display:grid;gap:.375rem;margin-block:.5rem}"
+   ".ck-field__label{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;color:var(--ink)}"
+   ".ck-field__req{font-size:.75rem;font-weight:700;color:var(--muted)}"
+   ".ck-field__req[data-required='true']{color:var(--ck-status-error)}"
+   ".ck-field__status{font-size:.75rem;padding:.125rem .5rem;border-radius:var(--hig-radius-capsule,999px);border:1px solid var(--line);color:var(--muted)}"
+   ".ck-field__support{margin:0;font-size:.875rem;color:var(--muted)}"
+   ".ck-field__error{margin:0;font-size:.875rem;font-weight:600;color:var(--ck-status-error)}"
+   ".ck-dialog{max-width:min(36rem,calc(100vw - 2rem));width:100%;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:0 16px 40px rgb(0 0 0 / 24%)}"
+   ".ck-dialog::backdrop{background:rgb(0 0 0 / 48%)}"
+   ".ck-dialog[open]{display:flex;flex-direction:column}"
+   ".ck-dialog__panel{display:flex;flex-direction:column;gap:1rem;padding:1.5rem}"
+   ".ck-dialog__header{display:flex;align-items:center;justify-content:space-between;gap:1rem}"
+   ".ck-dialog__heading{margin:0;font-size:1.25rem;color:var(--ink)}"
+   ".ck-dialog__close{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;min-width:44px;padding:.5rem .75rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}"
+   ".ck-dialog__close:hover{background:color-mix(in srgb,var(--action) 8%,var(--surface))}"
+   ".ck-dialog__close:focus-visible{outline:3px solid var(--focus);outline-offset:2px}"
+   ".ck-dialog__close-icon{flex:none}"
+   ".ck-dialog__body{display:grid;gap:.75rem}"
+   ".ck-dialog__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}"
+   ".ck-lang-selector{position:relative;flex-shrink:0;inline-size:fit-content}"
+   ".ck-lang-selector__opener{display:inline-flex;align-items:center;gap:.375rem;min-height:44px;padding:.5rem .75rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;font-size:.875rem;cursor:pointer;white-space:nowrap}"
+   ".ck-lang-selector__opener:hover{background:color-mix(in srgb,var(--action) 8%,var(--surface))}"
+   ".ck-lang-selector__opener:focus-visible{outline:3px solid var(--focus);outline-offset:2px}"
+   ".ck-lang-selector__icon,.ck-lang-selector__arrow,.ck-lang-selector__check{flex:none}"
+   ".ck-lang-selector__popup{box-sizing:border-box;position:absolute;inset-inline-end:0;inset-block-start:calc(100% + .5rem);z-index:var(--hig-z-float,40);inline-size:min(20rem,calc(100vw - 2rem));max-block-size:min(26rem,70dvh);overflow:auto;padding:.5rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgb(0 0 0 / 16%)}"
+   ".ck-lang-selector__search{margin-block-end:.5rem}"
+   ".ck-lang-selector__menu{margin:0;padding:0;list-style:none;display:grid;gap:.25rem}"
+   ".ck-lang-selector__item{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.5rem .75rem;border-radius:var(--radius);color:var(--ink);text-decoration:none}"
+   ".ck-lang-selector__item:hover{background:color-mix(in srgb,var(--action) 8%,var(--surface))}"
+   ".ck-lang-selector__item[aria-current=true]{font-weight:700;color:var(--action)}"
+   ".ck-lang-selector__item:not([aria-current=true]) .ck-lang-selector__check{visibility:hidden}"
+   ".ck-lang-selector__item:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}"
+   ".ck-lang-selector__label{overflow-wrap:anywhere}"
+   "body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ck-font-sans)}"
+   "img,svg{max-width:100%;height:auto}"
+   "@media(max-width:48rem){.ck-section{padding-block:1.75rem}.ck-hero{padding-block:2rem 1.5rem}.ck-grid{--ck-grid-min:100%}}"
+   "@media(max-width:30rem){.ck-card{padding:1rem}.ck-dialog__panel{padding:1rem}}"
+   "@media(prefers-reduced-motion:reduce){.ck-btn,.ck-dialog,.ck-lang-selector__opener{transition:none;animation:none}}"
+   "@media(forced-colors:active){.ck-btn,.ck-input,.ck-textarea,.ck-select,.ck-card,.ck-dialog,.ck-lang-selector__opener,.ck-lang-selector__popup{border-color:CanvasText;forced-color-adjust:auto}.ck-btn[data-variant='solid']{background:ButtonFace;color:ButtonText}.ck-btn:focus-visible,.ck-input:focus-visible,.ck-textarea:focus-visible,.ck-select:focus-visible,.ck-dialog__close:focus-visible,.ck-lang-selector__opener:focus-visible{outline:3px solid Highlight;outline-offset:2px}}"))

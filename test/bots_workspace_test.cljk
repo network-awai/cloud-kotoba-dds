@@ -1,19 +1,17 @@
 (ns bots-workspace-test
   "The Bots workspace pattern, on the kbb engine.
 
-    kbb --backend sci --classpath src:test:../jp-go-digital-design-system/src:../text/src:../css/src:../html/src test/bots_workspace_test.cljk
+    kbb --backend sci --classpath src:test:../text/src:../html/src:../shinkansen/src test/bots_workspace_test.cljk
 
   Two things the browser fixture cannot tell you: that every token the
-  stylesheet asks for is one the jp-go-dds bridge actually carries (an unmapped
-  `--hig-*` resolves to NOTHING, silently — kotoba-uiux rule 2), and that no
-  colour literal crept in (the dark surfaces are derived, so a literal would be
-  the one thing the inversion cannot follow). Both are counted, not grepped."
+  stylesheet asks for is one the standalone AWAI-4144 token contract actually
+  carries, and that no raw colour literal crept in."
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [kotoba.lang.text :as str]
             [cloud-kotoba-dds.bots :as bots]
             [cloud-kotoba-dds.styles :as styles]
             [shinkansen.interaction :as interaction]
-            [jp-go-dds.tokens :as tokens]))
+            [cloud-kotoba-dds.tokens :as tokens]))
 
 (defn- flatten-hiccup [h]
   (tree-seq (fn [x] (or (vector? x) (seq? x))) seq h))
@@ -85,7 +83,7 @@
 (deftest stylesheet-holds-the-token-contract
   (let [css styles/bots-css
         asked (set (map second (re-seq #"var\((--hig-[a-z0-9-]+)" css)))
-        carried (set (keys tokens/hig->dads))
+        carried (set (keys tokens/hig-tokens))
         missing (remove carried asked)]
     (println (str "SCANNED\t" (count asked) "\thig tokens asked by bots-css"))
     (is (pos? (count asked)))

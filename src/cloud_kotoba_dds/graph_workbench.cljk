@@ -3,7 +3,7 @@
    Pure panel components plus a root-scoped browser controller. The host owns
    authentication, HTTP transport, billing, chrome and readiness claims."
   (:require [kotoba.lang.text :as str]
-            [jp-go-dds.core :as dds]))
+            [cloud-kotoba-dds.primitives :as ui]))
 
 (def panels [{:id "overview" :label "概要"} {:id "graph" :label "ナレッジマップ"} {:id "ontology" :label "オントロジー"} {:id "datoms" :label "データム"} {:id "query" :label "クエリ"} {:id "pins" :label "Pins / CID"} {:id "keys" :label "Keys / 認可"} {:id "activity" :label "履歴"} {:id "plan" :label "設定"}])
 
@@ -776,99 +776,99 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
 (def base-css
   (str
    ".kb-console{max-width:100%;}.kb-workbench-header{padding-block:1.25rem;}"
-   ".kb-workbench-header .dads-heading{margin-block:0 .5rem;}"
+   ".kb-workbench-header .ck-heading{margin-block:0 .5rem;}"
    ".kb-workbench-header .kb-lead{font-size:1rem;max-width:none;}"
    ".kb-workbench-header p{margin-block:.5rem 0;}"
-   ".kb-console .dds-ext-section{padding-block:1.25rem;}"
-   ".kb-console .dds-ext-section>.dads-heading{margin-block:0 .75rem;}"
-   ".kb-node-inspector{padding:1rem;border:1px solid var(--color-neutral-solid-gray-200);border-radius:.5rem;margin-block:1rem;overflow-wrap:anywhere;}"
-   ".kb-graph-node[data-selected] circle{stroke:var(--color-key-700);stroke-width:5;}"
-   ".kb-graph-node:focus-visible{outline:2px solid var(--color-key-700);}"
+   ".kb-console .ck-section{padding-block:1.25rem;}"
+   ".kb-console .ck-section>.ck-heading{margin-block:0 .75rem;}"
+   ".kb-node-inspector{padding:1rem;border:1px solid var(--line);border-radius:var(--radius);margin-block:1rem;overflow-wrap:anywhere;}"
+   ".kb-graph-node[data-selected] circle{stroke:var(--action);stroke-width:5;}"
+   ".kb-graph-node:focus-visible{outline:3px solid var(--focus);}"
    ".kb-console .kb-footer{grid-column:1/-1;}"
    "@media(min-width:64rem){.kb-console{display:grid;grid-template-columns:12rem minmax(0,1fr);column-gap:1.5rem;padding-inline:1.5rem;}"
    ".kb-console>.kb-site-header,.kb-workbench-header{grid-column:1/-1;}"
-   ".kb-console-nav{flex-direction:column;align-self:start;top:1rem;border:1px solid var(--color-neutral-solid-gray-200);border-radius:.5rem;padding:.5rem;}"
+   ".kb-console-nav{flex-direction:column;align-self:start;top:1rem;border:1px solid var(--line);border-radius:var(--radius);padding:.5rem;}"
    ".kb-console-nav a{flex:none;justify-content:flex-start;padding-inline:1rem;text-align:start;}"
-   ".kb-console-nav a[aria-current=page]{background:var(--color-neutral-solid-gray-50);box-shadow:inset .2rem 0 var(--color-key-700);}"
-   ".kb-console-main{min-width:0;}.kb-console-main .dds-ext-section:first-child{padding-top:0;}"
+   ".kb-console-nav a[aria-current=page]{background:var(--paper);box-shadow:inset .2rem 0 var(--action);}"
+   ".kb-console-main{min-width:0;}.kb-console-main .ck-section:first-child{padding-top:0;}"
    ".kb-console .kb-desktop-nav{margin-left:auto;}}"
 
    ".kb-metric{font-variant-numeric:tabular-nums;}\n"
    ".kb-auth-gate{margin-block:var(--hig-spacing-3,0.75rem);color:var(--ck-text,var(--hig-color-label));}\n"
-   ".kb-auth-gate .dds-ext-card{border:1px solid var(--ck-surface-border,var(--color-neutral-solid-gray-200));border-radius:var(--ck-radius-md,var(--hig-radius-lg));background:var(--ck-surface-raised,var(--color-neutral-white));padding:var(--hig-spacing-4,1rem);}\n"
+   ".kb-auth-gate .ck-card{border:1px solid var(--ck-surface-border,var(--line));border-radius:var(--ck-radius-md,var(--hig-radius-lg));background:var(--ck-surface-raised,var(--surface));padding:var(--hig-spacing-4,1rem);}\n"
    ".kb-auth-gate[hidden],[data-overview-metrics][hidden],.kb-identity[hidden]{display:none;}\n"
    ".kb-console[data-auth=\"not-signed-in\"] [data-overview-metrics]{display:none;}\n"
    ".kb-console[data-auth=\"not-signed-in\"] .kb-identity{display:none;}\n"
-   ".kb-skip{position:absolute;inset-inline-start:1rem;top:-5rem;z-index:100;padding:.75rem;background:var(--color-neutral-white);color:var(--color-neutral-solid-gray-900);}\n"
+   ".kb-skip{position:absolute;inset-inline-start:1rem;top:-5rem;z-index:100;padding:.75rem;background:var(--surface);color:var(--ink);}\n"
    ".kb-skip:focus{top:1rem;}\n"
-   "[data-bad=\"1\"]{color:var(--color-semantic-error-1);}\n"
-   ".kb-console-nav{position:sticky;top:0;z-index:10;display:flex;background:var(--color-neutral-white);"
-   "color:var(--color-neutral-solid-gray-800);"
-   "border-block:1px solid var(--color-neutral-solid-gray-200);overflow-x:auto;}\n"
+   "[data-bad=\"1\"]{color:var(--ck-danger);}\n"
+   ".kb-console-nav{position:sticky;top:0;z-index:10;display:flex;background:var(--surface);"
+   "color:var(--ink);"
+   "border-block:1px solid var(--line);overflow-x:auto;}\n"
    ".kb-console-nav a{min-height:3rem;min-width:6rem;flex:1;display:flex;align-items:center;justify-content:center;"
    "padding:.5rem .25rem;text-align:center;text-decoration:none;font-size:.8125rem;white-space:nowrap;"
    "color:inherit;}\n"
-   ".kb-console-nav a[aria-current=\"page\"]{font-weight:700;color:var(--color-key-900);"
-   "box-shadow:inset 0 -.2rem var(--color-key-700);}\n"
+   ".kb-console-nav a[aria-current=\"page\"]{font-weight:700;color:var(--action);"
+   "box-shadow:inset 0 -.2rem var(--action);}\n"
    ".kb-console-main{min-height:55vh;}\n"
    ".kb-console[data-spa-ready=\"1\"] [data-panel][hidden]{display:none;}\n"
    ".kb-identity{overflow-wrap:anywhere;}\n"
    ".kb-pin-list{display:grid;gap:.75rem;}\n"
-   ".kb-pin{border:1px solid var(--color-neutral-solid-gray-200);border-radius:.5rem;padding:1rem;}\n"
+   ".kb-pin{border:1px solid var(--line);border-radius:var(--radius);padding:1rem;}\n"
    ".kb-pin-head{display:flex;gap:.75rem;align-items:center;justify-content:space-between;}\n"
    ".kb-badge{display:inline-flex;padding:.2rem .5rem;border-radius:999px;"
-   "background:var(--color-primitive-green-50);color:var(--color-primitive-green-900);font-size:.75rem;}\n"
+   "background:var(--ck-cat-fill-1);color:var(--ck-success);font-size:.75rem;}\n"
    ".kb-cid{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;"
    "overflow-wrap:anywhere;margin:.75rem 0;}\n"
-   ".kb-copy{min-height:2.75rem;border:1px solid var(--color-key-700);border-radius:.25rem;"
-   "background:var(--color-neutral-white);color:var(--color-key-900);padding:.5rem .75rem;}\n"
+   ".kb-copy{min-height:2.75rem;border:1px solid var(--action);border-radius:var(--radius);"
+   "background:var(--surface);color:var(--action);padding:.5rem .75rem;}\n"
    ".kb-audit{width:100%;overflow-x:auto;display:block;}\n"
    ".kb-db-table{width:100%;border-collapse:collapse;}\n"
-   ".kb-db-table th,.kb-db-table td{padding:.65rem;text-align:left;border-bottom:1px solid var(--color-neutral-solid-gray-200);}\n"
+   ".kb-db-table th,.kb-db-table td{padding:.65rem;text-align:left;border-bottom:1px solid var(--line);}\n"
    ".kb-db-table td:nth-child(4){max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}\n"
    ".kb-row-actions{display:flex;gap:.5rem;flex-wrap:wrap;}\n"
-   ".kb-inline-action{min-height:2.75rem;padding:.4rem .7rem;border:1px solid var(--color-key-700);border-radius:.25rem;background:var(--color-neutral-white);color:var(--color-key-900);}\n"
-   ".kb-confirm{border-inline-start:.25rem solid var(--color-semantic-error-1);padding:1rem;margin-block:1rem;background:var(--color-neutral-solid-gray-50);}\n"
+   ".kb-inline-action{min-height:2.75rem;padding:.4rem .7rem;border:1px solid var(--action);border-radius:var(--radius);background:var(--surface);color:var(--action);}\n"
+   ".kb-confirm{border-inline-start:.25rem solid var(--ck-danger);padding:1rem;margin-block:1rem;background:var(--paper);}\n"
    ".kb-onboarding li{margin-block:.75rem;}\n"
    ".kb-km-summary{font-weight:600;margin-block:.75rem;}\n"
    ".kb-km-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.75rem;margin-block:.75rem 1.25rem;}\n"
-   ".kb-km-kind{display:grid;gap:.25rem;align-content:start;text-align:start;padding:.875rem 1rem;border:1px solid var(--color-neutral-solid-gray-200);border-inline-start:.35rem solid var(--km);border-radius:.5rem;background:var(--color-neutral-white);color:inherit;font:inherit;cursor:pointer;min-height:2.75rem;}\n"
-   ".kb-km-kind:hover{background:var(--color-neutral-solid-gray-50);}.kb-km-kind[aria-pressed=true]{outline:2px solid var(--color-key-700);outline-offset:1px;}\n"
+   ".kb-km-kind{display:grid;gap:.25rem;align-content:start;text-align:start;padding:.875rem 1rem;border:1px solid var(--line);border-inline-start:.35rem solid var(--km);border-radius:var(--radius);background:var(--surface);color:inherit;font:inherit;cursor:pointer;min-height:2.75rem;}\n"
+   ".kb-km-kind:hover{background:var(--paper);}.kb-km-kind[aria-pressed=true]{outline:3px solid var(--focus);outline-offset:1px;}\n"
    ".kb-km-kind-name{font-size:1.0625rem;overflow-wrap:anywhere;}.kb-km-kind-count{font-variant-numeric:tabular-nums;font-weight:600;}\n"
-   ".kb-km-kind-attrs,.kb-km-kind-examples{font-size:.8125rem;color:var(--color-neutral-solid-gray-700);overflow-wrap:anywhere;}\n"
-   ".kb-km-c0{--km:var(--color-primitive-blue-600);--km-fill:var(--color-primitive-blue-100);}.kb-km-c1{--km:var(--color-primitive-green-600);--km-fill:var(--color-primitive-green-100);}.kb-km-c2{--km:var(--color-primitive-orange-600);--km-fill:var(--color-primitive-orange-100);}.kb-km-c3{--km:var(--color-primitive-purple-600);--km-fill:var(--color-primitive-purple-100);}.kb-km-c4{--km:var(--color-primitive-cyan-600);--km-fill:var(--color-primitive-cyan-100);}.kb-km-c5{--km:var(--color-primitive-magenta-600);--km-fill:var(--color-primitive-magenta-100);}\n"
-   ".kb-km-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-block:.5rem;}.kb-km-sep{color:var(--color-neutral-solid-gray-600);}\n"
-   ".kb-km-link{padding:0;border:0;background:none;font:inherit;color:var(--color-key-900);text-decoration:underline;cursor:pointer;min-height:2rem;text-align:start;overflow-wrap:anywhere;}\n"
+   ".kb-km-kind-attrs,.kb-km-kind-examples{font-size:.8125rem;color:var(--muted);overflow-wrap:anywhere;}\n"
+   ".kb-km-c0{--km:var(--ck-cat-0);--km-fill:var(--ck-cat-fill-0);}.kb-km-c1{--km:var(--ck-cat-1);--km-fill:var(--ck-cat-fill-1);}.kb-km-c2{--km:var(--ck-cat-2);--km-fill:var(--ck-cat-fill-2);}.kb-km-c3{--km:var(--ck-cat-3);--km-fill:var(--ck-cat-fill-3);}.kb-km-c4{--km:var(--ck-cat-4);--km-fill:var(--ck-cat-fill-4);}.kb-km-c5{--km:var(--ck-cat-5);--km-fill:var(--ck-cat-fill-5);}\n"
+   ".kb-km-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-block:.5rem;}.kb-km-sep{color:var(--muted);}\n"
+   ".kb-km-link{padding:0;border:0;background:none;font:inherit;color:var(--action);text-decoration:underline;cursor:pointer;min-height:2.75rem;text-align:start;overflow-wrap:anywhere;}\n"
    ".kb-km-layout{display:grid;gap:1rem;}.kb-km-map{min-width:0;}\n"
-   ".kb-km-list{list-style:none;padding:0;margin:0;max-height:24rem;overflow:auto;}.kb-km-list li{padding-block:.25rem;border-bottom:1px solid var(--color-neutral-solid-gray-100);}\n"
+   ".kb-km-list{list-style:none;padding:0;margin:0;max-height:24rem;overflow:auto;}.kb-km-list li{padding-block:.25rem;border-bottom:1px solid color-mix(in srgb,var(--line) 35%,var(--surface));}\n"
    ".kb-data-table.kb-km-facts{min-width:0;}.kb-km-facts th{width:35%;font-weight:600;}.kb-km-facts td{overflow-wrap:anywhere;}.kb-graph .kb-graph-node text{font-size:calc(14px * var(--km-s,1));stroke-width:calc(3px * var(--km-s,1));}.kb-graph .kb-graph-edge-label{font-size:calc(12px * var(--km-s,1));stroke-width:calc(3px * var(--km-s,1));}.kb-graph .kb-km-count{font-size:calc(13px * var(--km-s,1));font-weight:700;}\n"
    ".kb-km-attrs code,.kb-km-summary code,.kb-console .kb-footnote code{font-family:var(--hig-font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:.875rem;}.kb-km-attrs{list-style:none;padding:0;margin:0;}.kb-km-attrs li{padding-block:.125rem;}\n"
    ".kb-graph-node.kb-km-c0 circle,.kb-graph-node.kb-km-c1 circle,.kb-graph-node.kb-km-c2 circle,.kb-graph-node.kb-km-c3 circle,.kb-graph-node.kb-km-c4 circle,.kb-graph-node.kb-km-c5 circle{fill:var(--km-fill);stroke:var(--km);stroke-width:2;}\n"
-   ".kb-km-center circle{stroke-width:4;}.kb-km-count{font-size:13px;font-weight:700;}.kb-km-arrow{fill:var(--color-neutral-solid-gray-500);}\n"
+   ".kb-km-center circle{stroke-width:4;}.kb-km-count{font-size:13px;font-weight:700;}.kb-km-arrow{fill:var(--muted);}\n"
    ".kb-graph-node{cursor:pointer;}\n"
-   ".kb-km-search{margin-block:.5rem 1rem;max-width:32rem;}.kb-km-results{border:1px solid var(--color-neutral-solid-gray-200);border-radius:.5rem;padding:.25rem .75rem;margin-top:.5rem;}\n"
-   ".kb-km-map .kb-actions{display:flex;flex-wrap:wrap;gap:.25rem;}.kb-km-map .kb-actions .dads-button{width:auto;}@media(max-width:48rem){.kb-km-map .kb-graph{aspect-ratio:4/5;}}.kb-km-pinned circle{stroke-dasharray:4 3;}#km-canvas-reset[hidden],.kb-km-results[hidden]{display:none;}.kb-km-kind-whole{font-size:.8125rem;font-weight:600;}.kb-km-kind--unloaded{border-style:dashed;border-inline-start-style:solid;}\n"
+   ".kb-km-search{margin-block:.5rem 1rem;max-width:32rem;}.kb-km-results{border:1px solid var(--line);border-radius:var(--radius);padding:.25rem .75rem;margin-top:.5rem;}\n"
+   ".kb-km-map .kb-actions{display:flex;flex-wrap:wrap;gap:.25rem;}.kb-km-map .kb-actions .ck-btn{width:auto;}@media(max-width:48rem){.kb-km-map .kb-graph{aspect-ratio:4/5;}}.kb-km-pinned circle{stroke-dasharray:4 3;}#km-canvas-reset[hidden],.kb-km-results[hidden]{display:none;}.kb-km-kind-whole{font-size:.8125rem;font-weight:600;}.kb-km-kind--unloaded{border-style:dashed;border-inline-start-style:solid;}\n"
    "@media(min-width:64rem){.kb-km-layout{grid-template-columns:minmax(0,3fr) minmax(16rem,2fr);align-items:start;}}\n"
-   ".kb-about{margin-block:1.5rem;padding:1rem;border:1px solid var(--color-neutral-solid-gray-200);border-radius:.5rem;}\n"
+   ".kb-about{margin-block:1.5rem;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);}\n"
    ".kb-about summary{cursor:pointer;font-weight:600;padding-block:.625rem;}\n"
    ".kb-about li{margin-block:.5rem;}\n"
-   ".kb-workbench-header:not(:has(.dads-heading)){padding-block:0 .75rem;}\n"
+   ".kb-workbench-header:not(:has(.ck-heading)){padding-block:0 .75rem;}\n"
    "@media(min-width:48rem){.kb-explore-controls.kb-db-create{grid-template-columns:auto auto;justify-content:start;}}\n"
    ".kb-explore-controls{display:grid;gap:.75rem;align-items:end;margin-bottom:1rem;}\n"
    ".kb-explore-controls>*{min-width:0;}\n"
-   ".kb-db-open{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--color-key-900);text-decoration:underline;cursor:pointer;min-height:2.75rem;text-align:start;overflow-wrap:break-word;}\n"
+   ".kb-db-open{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--action);text-decoration:underline;cursor:pointer;min-height:2.75rem;text-align:start;overflow-wrap:break-word;}\n"
    ".kb-db-table .kb-badge,.kb-db-table .kb-inline-action{white-space:nowrap;}\n"
-   ".kb-table-wrap,.kb-graph-wrap{overflow:auto;border:1px solid var(--color-neutral-solid-gray-200);border-radius:.5rem;}\n"
+   ".kb-table-wrap,.kb-graph-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);}\n"
    ".kb-data-table{width:100%;min-width:42rem;border-collapse:collapse;}\n"
-   ".kb-data-table th{position:sticky;top:0;background:var(--color-neutral-white);color:var(--color-neutral-solid-gray-900);z-index:1;}\n"
-   ".kb-data-table th,.kb-data-table td{text-align:left;padding:.65rem;border-bottom:1px solid var(--color-neutral-solid-gray-200);max-width:30rem;overflow-wrap:anywhere;}\n"
-   ".kb-graph-wrap{background:var(--color-neutral-white);color:var(--color-neutral-solid-gray-800);touch-action:pan-x pan-y;}\n"
+   ".kb-data-table th{position:sticky;top:0;background:var(--surface);color:var(--ink);z-index:1;}\n"
+   ".kb-data-table th,.kb-data-table td{text-align:left;padding:.65rem;border-bottom:1px solid var(--line);max-width:30rem;overflow-wrap:anywhere;}\n"
+   ".kb-graph-wrap{background:var(--surface);color:var(--ink);touch-action:pan-x pan-y;}\n"
    ".kb-graph{display:block;width:100%;min-height:18rem;aspect-ratio:900/560;touch-action:none;cursor:grab;}\n"
    ".kb-graph:active{cursor:grabbing;}\n"
-   ".kb-graph-edge{stroke:var(--color-neutral-solid-gray-400);stroke-width:1.5;}\n"
-   ".kb-graph-edge-label,.kb-graph-node text{font-size:12px;fill:var(--color-neutral-solid-gray-800);paint-order:stroke;stroke:var(--color-neutral-white);stroke-width:3px;}\n"
-   ".kb-graph-node circle{fill:var(--color-key-100);stroke:var(--color-key-700);stroke-width:2;}\n"
-   ".kb-graph-node--value circle{fill:var(--color-primitive-green-50);stroke:var(--color-primitive-green-700);}\n"
+   ".kb-graph-edge{stroke:var(--line);stroke-width:1.5;}\n"
+   ".kb-graph-edge-label,.kb-graph-node text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;}\n"
+   ".kb-graph-node circle{fill:var(--ck-cat-fill-0);stroke:var(--action);stroke-width:2;}\n"
+   ".kb-graph-node--value circle{fill:var(--ck-cat-fill-1);stroke:var(--ck-success);}\n"
    ".kb-graph-list{max-height:12rem;overflow:auto;}\n"
    ".kb-schema-table{width:100%;min-width:32rem;}\n"
    ".kb-query-tools{display:grid;gap:1rem;margin-top:1rem;}\n"
@@ -876,27 +876,29 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
    ".kb-result-links{display:grid;gap:.5rem;margin-block:.75rem;}\n"
    ".kb-result-links a{overflow-wrap:anywhere;}\n"
    ".kb-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-block:.5rem;}\n"
-   ".kb-chip{min-height:2.5rem;padding:.35rem .65rem;border:1px solid var(--color-neutral-solid-gray-300);border-radius:999px;background:var(--color-neutral-white);}\n"
+   ".kb-chip{min-height:2.75rem;padding:.35rem .65rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);}\n"
    ;; Result rows are wide and must not push the page sideways — the pane
    ;; scrolls inside itself.
    ".kb-out{max-height:24em;overflow:auto;white-space:pre;"
    "font-variant-numeric:tabular-nums;}\n"
    "@media(max-width:48rem){"
-   ".dds-ext-container{padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right));}"
-   ".dds-ext-hero{padding-block:1.5rem 1rem;}"
+   ".ck-container{padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right));}"
+   ".ck-hero{padding-block:1.5rem 1rem;}"
    ".kb-actions{display:grid;grid-template-columns:1fr;width:100%;}"
-   ".kb-actions .dads-button{width:100%;justify-content:center;}"
+   ".kb-actions .ck-btn{width:100%;justify-content:center;}"
    ".kb-console-nav{margin-inline:-1rem;}"
    ".kb-db-table th:nth-child(2),.kb-db-table td:nth-child(2),.kb-db-table th:nth-child(4),.kb-db-table td:nth-child(4){display:none;}"
    ".kb-audit{font-size:.8125rem;}"
    "}\n"
    "@media(min-width:48rem){.kb-explore-controls{grid-template-columns:minmax(14rem,2fr) 8rem minmax(12rem,1fr) auto;}.kb-query-tools{grid-template-columns:1fr 1fr;}}\n"
-   "@media(min-width:64rem){.kb-query-layout{grid-template-columns:minmax(20rem,2fr) minmax(18rem,1fr);}.kb-console-nav a[aria-current=page]{box-shadow:inset .2rem 0 var(--color-key-700);}}\n"))
+   "@media(min-width:64rem){.kb-query-layout{grid-template-columns:minmax(20rem,2fr) minmax(18rem,1fr);}.kb-console-nav a[aria-current=page]{box-shadow:inset .2rem 0 var(--action);}}\n"
+   "@media(prefers-reduced-motion:reduce){.kb-console *{animation:none!important;transition:none!important}}\n"
+   "@media(forced-colors:active){.kb-pin,.kb-km-kind,.kb-node-inspector,.kb-table-wrap,.kb-graph-wrap,.kb-about,.kb-console-nav{border-color:CanvasText}.kb-console :focus-visible{outline:3px solid Highlight}}\n"))
 
 (def page-css
   (str base-css
-       ".kb-console .dds-ext-card,.kb-console .kb-query-layout>*{min-width:0;overflow-wrap:anywhere;}"
-       ".kb-console .dads-input-text,.kb-console .dads-textarea,.kb-console .dads-select,.kb-console .dads-select__control{width:100%;min-width:0;}"
+       ".kb-console .ck-card,.kb-console .kb-query-layout>*{min-width:0;overflow-wrap:anywhere;}"
+       ".kb-console .ck-input-wrap,.kb-console .ck-textarea-wrap,.kb-console .ck-select-wrap,.kb-console .ck-select__control{width:100%;min-width:0;}"
        ".kb-console input,.kb-console textarea,.kb-console select{max-width:100%;box-sizing:border-box;}"
        ".kb-console .kb-actions{display:flex;flex-wrap:wrap;gap:var(--hig-spacing-2);margin-block:var(--hig-spacing-2);}"
        ".kb-console pre{max-width:100%;overflow:auto;font-family:var(--hig-font-mono);white-space:pre-wrap;overflow-wrap:anywhere;}"
@@ -940,14 +942,14 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
           resolved-href (when sign-in? (or href default-sign-in-href))
           action-href (when-not sign-in? href)
           primary-el (if sign-in?
-                       (dds/button label {:type :solid-fill
+                       (ui/button label {:type :solid-fill
                                           :href resolved-href
                                           :attrs {:data-auth-gate-primary true}})
                        (if action-href
-                         (dds/button label {:type :solid-fill
+                         (ui/button label {:type :solid-fill
                                             :href action-href
                                             :attrs {:data-auth-gate-primary true}})
-                         (dds/button label {:type :solid-fill
+                         (ui/button label {:type :solid-fill
                                             :attrs {:data-auth-gate-primary true
                                                     :type "button"}})))
           secondary-el (when secondary
@@ -962,8 +964,8 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
                   :data-state (name state-kw)
                   :class "kb-auth-gate"}
                  attrs)
-     (dds/card
-      (dds/heading 3 title {:size "20"})
+     (ui/card
+      (ui/heading 3 title {:size "20"})
       [:p body]
       (cond-> [:div {:class "kb-actions"} primary-el]
         secondary-el (conj secondary-el)))])))
@@ -984,29 +986,29 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
 
 (defn- stat-card
   [title body & footnote]
-  (dds/card
-   (dds/heading 3 title {:size "20"})
+  (ui/card
+   (ui/heading 3 title {:size "20"})
    [:p body]
    (into [:p {:class "kb-footnote kb-mut"}] footnote)))
 
 (defn- explore-controls
   [options prefix]
   [:div {:class "kb-explore-controls"}
-   (dds/form-field
+   (ui/form-field
     {:label (t options "データベース" "Database") :for (str prefix "-db")
      :support (t options "一覧から選ぶか名前を入力。読み取りのみ。"
                  "Pick from the list or type a name. Read-only.")}
-    (dds/input-text {:id (str prefix "-db") :data-explore-db true :list "kb-db-options"
+    (ui/input-text {:id (str prefix "-db") :data-explore-db true :list "kb-db-options"
                      :autocomplete "off" :placeholder "agent-memory"}))
-   (dds/form-field
+   (ui/form-field
     {:label (t options "読み込む件数" "Facts to load") :for (str prefix "-limit")}
-    (dds/select {:id (str prefix "-limit") :attrs {:data-explore-limit true} :value "500"}
+    (ui/select {:id (str prefix "-limit") :attrs {:data-explore-limit true} :value "500"}
                 [["100" "100"] ["500" "500"] ["1000" "1000"]]))
-   (dds/form-field
+   (ui/form-field
     {:label (t options "読み込んだ行を絞り込む" "Filter loaded rows") :for (str prefix "-filter")}
-    (dds/input-text {:id (str prefix "-filter") :data-explore-filter true
+    (ui/input-text {:id (str prefix "-filter") :data-explore-filter true
                      :type "search" :autocomplete "off" :placeholder "entity, attribute, value"}))
-   (dds/button (t options "読み込む" "Load") {:type :solid-fill
+   (ui/button (t options "読み込む" "Load") {:type :solid-fill
                             :attrs {:type "button" :data-explore-load true}})])
 
 (defn overview-panel [options]
@@ -1017,15 +1019,15 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
   ;; three-step list that sat between the heading and the databases.
   [:div {:id "overview" :data-panel true}
      (panel-auth-gate "overview" options)
-     (dds/section {:title (t options "データベース" "Databases")}
-       (dds/card
+     (ui/section {:title (t options "データベース" "Databases")}
+       (ui/card
         [:div {:class "kb-explore-controls kb-db-create"}
-         (dds/form-field
+         (ui/form-field
           {:label (t options "新しいデータベース" "New database") :for "db-create-name"
            :support (t options "英数字とハイフンの短い名前（例: agent-memory）。"
                               "A short name of letters, digits and hyphens (e.g. agent-memory).")}
-          (dds/input-text {:id "db-create-name" :autocomplete "off" :placeholder "agent-memory"}))
-         (dds/button (t options "作成" "Create")
+          (ui/input-text {:id "db-create-name" :autocomplete "off" :placeholder "agent-memory"}))
+         (ui/button (t options "作成" "Create")
                    {:type :solid-fill :attrs {:id "db-create" :type "button"}})]
         [:p {:id "db-state" :class "kb-footnote" :data-bad "0" :aria-live "polite"} ""]
         [:p {:class "kb-footnote kb-mut"} [:strong (field "database-count")] (t options " 件" " databases")]
@@ -1042,22 +1044,22 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
          (t options "まだデータベースがありません。上で名前を入れて作成してください。"
                     "No databases yet. Enter a name above to create one.")]
         [:div {:id "db-tombstone-confirm" :class "kb-confirm" :hidden true}
-         (dds/heading 3 (t options "アーカイブの確認" "Confirm archive") {:size "20"})
+         (ui/heading 3 (t options "アーカイブの確認" "Confirm archive") {:size "20"})
          [:p (t options "履歴は消えません。データベース "
                 "History is kept. Database ")
              [:strong {:id "db-tombstone-target"} ""]
              (t options " を非アクティブにします（後で復元できます）。続けるにはデータベース名を入力してください。"
                         " becomes inactive (you can restore it later). Type the database name to continue.")]
-         (dds/form-field {:label (t options "データベース名" "Database name") :for "db-tombstone-name"}
-                         (dds/input-text {:id "db-tombstone-name" :autocomplete "off"}))
+         (ui/form-field {:label (t options "データベース名" "Database name") :for "db-tombstone-name"}
+                         (ui/input-text {:id "db-tombstone-name" :autocomplete "off"}))
          [:div {:class "kb-actions"}
-          (dds/button (t options "アーカイブ" "Archive") {:type :outline :attrs {:id "db-tombstone-run" :type "button" :disabled true}})
-          (dds/button (t options "キャンセル" "Cancel") {:type :text :attrs {:id "db-tombstone-cancel" :type "button"}})]]))
+          (ui/button (t options "アーカイブ" "Archive") {:type :outline :attrs {:id "db-tombstone-run" :type "button" :disabled true}})
+          (ui/button (t options "キャンセル" "Cancel") {:type :text :attrs {:id "db-tombstone-cancel" :type "button"}})]]))
      ;; Metric region: hidden / aria-hidden while :not-signed-in so data-field
      ;; tiles never present bare "—" as live values before a tenant session.
      [:div {:data-overview-metrics true :aria-hidden "true"}
-      (dds/section {:title (t options "使用状況" "Usage")}
-        (dds/grid {}
+      (ui/section {:title (t options "使用状況" "Usage")}
+        (ui/grid {}
           (stat-card (t options "プラン" "Plan") (field "tier")
                      (t options "このワークスペースの契約。" "This workspace's plan."))
           (stat-card (t options "保存（Pin）" "Pins")
@@ -1092,8 +1094,8 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
   ;; thing's facts and neighbours. Ids and old controls keep their names.
   [:div {:id "graph" :data-panel true}
      (panel-auth-gate "graph" options)
-     (dds/section {:title (t options "ナレッジマップ" "Knowledge map")}
-       (dds/card
+     (ui/section {:title (t options "ナレッジマップ" "Knowledge map")}
+       (ui/card
         (explore-controls options "graph-view")
         [:p {:data-explore-state true :class "kb-footnote" :data-bad "0" :aria-live "polite"}
          (t options "データベースを選んで「読み込む」を押すと、何が入っているかがここに表示されます。"
@@ -1104,11 +1106,11 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
                     "Nothing to show yet. Pick another database or load more facts.")]
         [:div {:id "km-body" :hidden true}
          [:div {:class "kb-km-search"}
-          (dds/form-field {:label (t options "名前や値で探す" "Find by name or value") :for "km-search"}
-                          (dds/input-text {:id "km-search" :type "search" :autocomplete "off"
+          (ui/form-field {:label (t options "名前や値で探す" "Find by name or value") :for "km-search"}
+                          (ui/input-text {:id "km-search" :type "search" :autocomplete "off"
                                            :placeholder (t options "例: 川崎、graph" "e.g. Kawasaki, graph")}))
           [:ul {:id "km-search-results" :class "kb-km-list kb-km-results" :hidden true :aria-live "polite"}]]
-         (dds/heading 3 (t options "入っているものの種類" "Kinds of things") {:size "20"})
+         (ui/heading 3 (t options "入っているものの種類" "Kinds of things") {:size "20"})
          [:div {:id "km-kinds" :class "kb-km-kinds"}]
          [:nav {:id "km-crumbs" :class "kb-km-crumbs" :aria-label (t options "表示中の範囲" "Current view")}]
          [:div {:class "kb-km-layout"}
@@ -1119,14 +1121,14 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
             [:svg {:id "graph-view-svg" :class "kb-graph" :viewBox "0 0 900 560" :role "list"
                    :aria-label (t options "種類とつながり" "Kinds and connections")}]]
            [:div {:class "kb-actions" :aria-label (t options "図の表示操作" "Map viewport controls")}
-            (dds/button (t options "拡大" "Zoom in") {:type :text :size "sm" :attrs {:id "graph-zoom-in" :type "button"}})
-            (dds/button (t options "縮小" "Zoom out") {:type :text :size "sm" :attrs {:id "graph-zoom-out" :type "button"}})
-            (dds/button (t options "元に戻す" "Reset") {:type :text :size "sm" :attrs {:id "graph-reset" :type "button"}})
-            (dds/button (t options "展開をやり直す" "Clear expansions") {:type :text :size "sm" :attrs {:id "km-canvas-reset" :type "button" :hidden true}})]
+            (ui/button (t options "拡大" "Zoom in") {:type :text :size "sm" :attrs {:id "graph-zoom-in" :type "button"}})
+            (ui/button (t options "縮小" "Zoom out") {:type :text :size "sm" :attrs {:id "graph-zoom-out" :type "button"}})
+            (ui/button (t options "元に戻す" "Reset") {:type :text :size "sm" :attrs {:id "graph-reset" :type "button"}})
+            (ui/button (t options "展開をやり直す" "Clear expansions") {:type :text :size "sm" :attrs {:id "km-canvas-reset" :type "button" :hidden true}})]
            [:p {:class "kb-footnote kb-mut"} (t options "ノードを選ぶとつながりを広げます。ドラッグで位置を固定できます。"
                                               "Select a node to expand its connections; drag to pin it.")]]
           [:aside {:class "kb-node-inspector" :aria-label (t options "選択中のもの" "Selection")}
-           (dds/heading 3 [:span {:id "graph-selection" :aria-live "polite"}
+           (ui/heading 3 [:span {:id "graph-selection" :aria-live "polite"}
                            (t options "種類かノードを選ぶと、そのものの内容とつながりが表示されます。"
                               "Pick a kind or a node to see what it holds and how it connects.")] {:size "20"})
            [:div {:id "km-list-wrap" :hidden true}
@@ -1151,18 +1153,18 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
           [:summary (t options "読み上げ用のつながり一覧" "Accessible connection list")]
           [:ul {:id "graph-view-list" :class "kb-graph-list"}]]
          [:div {:class "kb-query-tools"}
-          (dds/form-field {:label (t options "レイアウト名" "Layout name") :for "layout-name"}
-                          (dds/input-text {:id "layout-name" :autocomplete "off" :placeholder "investigation-layout"}))
+          (ui/form-field {:label (t options "レイアウト名" "Layout name") :for "layout-name"}
+                          (ui/input-text {:id "layout-name" :autocomplete "off" :placeholder "investigation-layout"}))
           [:div {:class "kb-actions"}
-           (dds/button (t options "レイアウトを保存" "Save the layout") {:type :outline :attrs {:id "layout-save" :type "button"}})
-           (dds/button (t options "まとまりを数える" "Count clusters") {:type :outline :attrs {:id "community-run" :type "button"}})]]
+           (ui/button (t options "レイアウトを保存" "Save the layout") {:type :outline :attrs {:id "layout-save" :type "button"}})
+           (ui/button (t options "まとまりを数える" "Count clusters") {:type :outline :attrs {:id "community-run" :type "button"}})]]
          [:p {:id "layout-state" :class "kb-footnote" :data-bad "0" :aria-live "polite"} ""]]))])
 
 (defn ontology-panel [options]
   [:div {:id "ontology" :data-panel true}
      (panel-auth-gate "ontology" options)
-     (dds/section {:title (t options "オントロジー（推定）" "Ontology (inferred)")}
-       (dds/card
+     (ui/section {:title (t options "オントロジー（推定）" "Ontology (inferred)")}
+       (ui/card
         [:p (t options "読み込んだ事実から、どんな種類のものが、どんな項目を持ち、何とつながっているかをまとめます。宣言されたスキーマではありません。"
                 "What kinds of things the loaded facts describe, the fields each kind has, and what they link to. Inferred, not a declared schema.")]
         (explore-controls options "schema-view")
@@ -1179,27 +1181,27 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
             [:th {:scope "col"} (t options "項目（型 · 持っている割合）" "Fields (type · share that have it)")]
             [:th {:scope "col"} (t options "つながり" "Links")]]]
           [:tbody {:id "schema-view-rows"}]]]))
-     (dds/section {:title (t options "スキーママイグレーション / DDL · Controlled Beta"
+     (ui/section {:title (t options "スキーママイグレーション / DDL · Controlled Beta"
                              "Schema migration / DDL · Controlled Beta")}
-       (dds/card
+       (ui/card
         [:p (t options "append-only Datomic schema transactionをplanし、同じCACAO write planeで適用します。適用結果はtenant-isolated IPLD migration receiptとして保存します。宣言identを足す操作であり、上の推定表をオントロジーに昇格するものではありません。"
                 "Plans an append-only Datomic schema transaction and applies it through the same CACAO write plane. The result is saved as a tenant-isolated IPLD migration receipt. This adds declared idents; it does not promote the inferred table above into an ontology.")]
-        (dds/form-field {:label (t options "マイグレーション名" "Migration name") :for "migration-name"}
-                        (dds/input-text {:id "migration-name" :autocomplete "off" :placeholder "20260815-person-name"}))
-        (dds/form-field {:label (t options "データベース" "Database") :for "migration-db"}
-                        (dds/input-text {:id "migration-db" :autocomplete "off" :placeholder "agent-memory"}))
-        (dds/form-field {:label (t options "スキーマトランザクションEDN" "Schema transaction EDN") :for "migration-tx"}
-                        (dds/textarea {:id "migration-tx" :rows 8 :spellcheck "false"}))
+        (ui/form-field {:label (t options "マイグレーション名" "Migration name") :for "migration-name"}
+                        (ui/input-text {:id "migration-name" :autocomplete "off" :placeholder "20260815-person-name"}))
+        (ui/form-field {:label (t options "データベース" "Database") :for "migration-db"}
+                        (ui/input-text {:id "migration-db" :autocomplete "off" :placeholder "agent-memory"}))
+        (ui/form-field {:label (t options "スキーマトランザクションEDN" "Schema transaction EDN") :for "migration-tx"}
+                        (ui/textarea {:id "migration-tx" :rows 8 :spellcheck "false"}))
         [:div {:class "kb-actions"}
-         (dds/button (t options "適用内容を確認" "Review the plan") {:type :outline :attrs {:id "migration-plan" :type "button"}})
-         (dds/button (t options "適用" "Apply") {:type :solid-fill :attrs {:id "migration-apply" :type "button"}})]
+         (ui/button (t options "適用内容を確認" "Review the plan") {:type :outline :attrs {:id "migration-plan" :type "button"}})
+         (ui/button (t options "適用" "Apply") {:type :solid-fill :attrs {:id "migration-apply" :type "button"}})]
         [:p {:id "migration-state" :class "kb-footnote" :data-bad "0" :aria-live "assertive"} ""]))])
 
 (defn datoms-panel [options]
   [:div {:id "datoms" :data-panel true}
      (panel-auth-gate "datoms" options)
-     (dds/section {:title (t options "データム · Beta" "Datoms · Beta")}
-       (dds/card
+     (ui/section {:title (t options "データム · Beta" "Datoms · Beta")}
+       (ui/card
         [:p (t options "datomをEntity・Attribute・Valueの3列で閲覧します。同じbounded snapshotをGraph viewerと共有します。"
                 "Browses datoms as three columns: Entity, Attribute, Value. It shares the same bounded snapshot with the graph viewer.")]
         (explore-controls options "table-view")
@@ -1215,7 +1217,7 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
           (t options "一致するdatomはありません。filterを消すか、別のdatabaseを読み込んでください。"
                      "No datoms match. Clear the filter or load a different database.")]
         [:div {:class "kb-actions"}
-         (dds/button (t options "CSVをexport" "Export CSV") {:type :outline :attrs {:id "table-export" :type "button" :disabled true}})]
+         (ui/button (t options "CSVをexport" "Export CSV") {:type :outline :attrs {:id "table-export" :type "button" :disabled true}})]
         [:p {:class "kb-footnote kb-mut"}
          (t options "表示 " "Showing ") (field "table-visible") " / " (field "table-total")
              (t options " rows。最大100 rowsのread-only previewです。row編集・server-side sortは未対応です。"
@@ -1224,62 +1226,62 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
 (defn query-panel [options]
   [:div {:id "query" :data-panel true}
      (panel-auth-gate "query" options)
-     (dds/section {:title (t options "クエリワークベンチ" "Query workbench")}
+     (ui/section {:title (t options "クエリワークベンチ" "Query workbench")}
        [:div {:class "kb-query-layout"}
-        (dds/card
-         (dds/form-field
+        (ui/card
+         (ui/form-field
           {:label (t options "データベース" "Database") :for "q-db"
            :support (t options "tenant内のdatabase handle。例: agent-memory"
                               "A database handle within the tenant. Example: agent-memory")}
-          (dds/input-text {:id "q-db" :name "q-db" :list "kb-db-options" :autocomplete "off" :placeholder "agent-memory"}))
-         (dds/form-field
+          (ui/input-text {:id "q-db" :name "q-db" :list "kb-db-options" :autocomplete "off" :placeholder "agent-memory"}))
+         (ui/form-field
           {:label (t options "言語" "Language") :for "q-lang"}
-          (dds/select {:id "q-lang" :name "q-lang" :value "datalog"}
+          (ui/select {:id "q-lang" :name "q-lang" :value "datalog"}
                       [["datalog" "Datalog"] ["sql" "SQL"] ["cypher" "Cypher"] ["sparql" "SPARQL"]]))
-         (dds/form-field
+         (ui/form-field
           {:label (t options "クエリ" "Query") :for "q-edn"
            :support (t options "このconsoleではread-onlyです。未対応構文はfail closedで拒否されます。"
                               "Read-only in this console. Unsupported syntax is refused fail-closed.")}
-         (dds/textarea {:id "q-edn" :name "q-edn" :rows 8 :spellcheck "false"}))
+         (ui/textarea {:id "q-edn" :name "q-edn" :rows 8 :spellcheck "false"}))
          [:div {:id "q-suggestions" :class "kb-chips"
              :aria-label (t options "クエリ補完候補" "Query autocomplete suggestions")}]
          [:div {:class "kb-actions"}
-          (dds/button (t options "実行" "Run") {:type :solid-fill :attrs {:id "q-run" :type "button"}})
-          (dds/button (t options "診断" "Diagnose") {:type :outline :attrs {:id "q-diagnose" :type "button"}})]
+          (ui/button (t options "実行" "Run") {:type :solid-fill :attrs {:id "q-run" :type "button"}})
+          (ui/button (t options "診断" "Diagnose") {:type :outline :attrs {:id "q-diagnose" :type "button"}})]
          [:p {:id "q-state" :class "kb-footnote" :data-bad "0" :aria-live "polite"} ""])
-        (dds/card
-         (dds/heading 3 (t options "結果" "Result") {:size "20"})
+        (ui/card
+         (ui/heading 3 (t options "結果" "Result") {:size "20"})
          [:div {:id "q-links" :class "kb-result-links"}]
          [:pre {:id "q-out" :class "kb-out"}
               (t options "まだクエリを実行していません。" "No query has been run yet.")]) ]
-       (dds/card
-        (dds/heading 3 (t options "プランナー診断" "Planner diagnostics") {:size "20"})
+       (ui/card
+        (ui/heading 3 (t options "プランナー診断" "Planner diagnostics") {:size "20"})
         [:p {:class "kb-footnote kb-mut"} (t options "dbStatsとquery shapeを表示します。engine operator timing/cardinalityを返すEXPLAIN/PROFILEではありません。"
                    "Shows dbStats and the query shape. This is not EXPLAIN/PROFILE returning engine operator timing or cardinality.")]
         [:pre {:id "q-plan-out" :class "kb-out"}
               (t options "診断を実行してください。" "Run the diagnostics.")])
        [:div {:class "kb-query-tools"}
-        (dds/card
-         (dds/heading 3 (t options "セッション履歴" "Session history") {:size "20"})
+        (ui/card
+         (ui/heading 3 (t options "セッション履歴" "Session history") {:size "20"})
          [:p {:class "kb-footnote kb-mut"} (t options "成功したqueryをこのtab内だけで最大20件保持します。browserを閉じると消えます。"
                    "Keeps up to 20 successful queries in this tab only. Closing the browser discards them.")]
-         (dds/select {:id "q-history" :name "q-history"}
+         (ui/select {:id "q-history" :name "q-history"}
                     [["" (t options "セッション履歴" "Session history")]]))
-        (dds/card
-         (dds/heading 3 (t options "保存済みクエリ" "Saved queries") {:size "20"})
+        (ui/card
+         (ui/heading 3 (t options "保存済みクエリ" "Saved queries") {:size "20"})
          [:p {:class "kb-footnote kb-mut"} (t options "明示的に保存したqueryだけを、tenant-isolated IPLD documentとして最大50件同期します。削除はhistoryを消さないtombstoneです。"
                    "Only explicitly saved queries are synced, up to 50, as tenant-isolated IPLD documents. Removal is a tombstone — it never erases history.")]
-         (dds/form-field {:label (t options "保存するクエリ名" "Saved query name") :for "q-save-name"}
-                         (dds/input-text {:id "q-save-name" :autocomplete "off" :placeholder "Recent entities"}))
-         (dds/select {:id "q-saved" :name "q-saved"}
+         (ui/form-field {:label (t options "保存するクエリ名" "Saved query name") :for "q-save-name"}
+                         (ui/input-text {:id "q-save-name" :autocomplete "off" :placeholder "Recent entities"}))
+         (ui/select {:id "q-saved" :name "q-saved"}
                     [["" (t options "保存済みクエリを選択" "Choose a saved query")]])
          [:div {:class "kb-actions"}
-          (dds/button (t options "Queryを保存" "Save the query")
+          (ui/button (t options "Queryを保存" "Save the query")
                      {:type :outline :attrs {:id "q-save" :type "button"}})
-          (dds/button (t options "保存を削除" "Remove the saved query")
+          (ui/button (t options "保存を削除" "Remove the saved query")
                      {:type :text :attrs {:id "q-delete-saved" :type "button"}})])] )
-     (dds/section {}
-       (dds/card
+     (ui/section {}
+       (ui/card
         [:p {:class "kb-footnote kb-mut"}
          (t options "Datalogは互換XRPC " "Datalog uses the compatible XRPC ")
          [:code {:class "kb-code"} "datomic.q"]
@@ -1290,8 +1292,8 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
 
 (defn pins-panel [options]
   [:div {:id "pins" :data-panel true}
-     (dds/section {:title (t options "CID / IPLDデータ" "CID / IPLD data")}
-       (dds/card
+     (ui/section {:title (t options "CID / IPLDデータ" "CID / IPLD data")}
+       (ui/card
         [:p (t options "このtenantが保持するpinをCID中心で表示します。CIDリンクは "
                 "This shows the pins held by this tenant, centered on CIDs. A CID link opens ")
          [:code {:class "kb-code"} "/ipld/{cid}"]
@@ -1300,55 +1302,55 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
         [:p [:strong (field "pin-count")] (t options " オブジェクト" " objects")]
         [:p {:id "pins-state" :class "kb-footnote kb-mut" :data-bad "0" :aria-live "polite"} ""]
         [:div {:id "pin-list" :class "kb-pin-list"}]))
-     (dds/section {:title (t options "Hashリンク" "Hash links")}
-       (dds/card
+     (ui/section {:title (t options "Hashリンク" "Hash links")}
+       (ui/card
         [:p (t options "正本リンク: " "Canonical link: ") [:code {:class "kb-code"} "/ipld/{cid}"]]
         [:p {:class "kb-footnote kb-mut"} (t options "GETはCID検証済みのimmutable bytesです。DB名はtenant内のhandleであり、graph/commitのcanonical identityはCIDです。"
                    "GET returns CID-verified immutable bytes. A DB name is a handle within the tenant; the canonical identity of a graph or commit is its CID.")]))])
 
 (defn keys-panel [options]
   [:div {:id "keys" :data-panel true}
-     (dds/section {:title (t options "Keys / 認可" "Keys & permissions")}
-       (dds/card
+     (ui/section {:title (t options "Keys / 認可" "Keys & permissions")}
+       (ui/card
         [:p (t options "writeはsession cookieだけでは実行しません。Authnが発行した短命Biscuitをmemory内だけに保持し、backendのscope・tenant ownership・CAS検査へ渡します。"
                 "Writes never run on the session cookie alone. The short-lived Biscuit issued by authn is kept in memory only and passed to the backend's scope, tenant ownership and CAS checks.")]
-        (dds/form-field {:label (t options "Biscuit認可情報" "Biscuit authorization") :for "cacao-token"
+        (ui/form-field {:label (t options "Biscuit認可情報" "Biscuit authorization") :for "cacao-token"
                          :support (t options "保存・URL化・log出力をしません。pageを離れると破棄します。"
                                             "Never stored, put in a URL, or logged. It is discarded when you leave the page.")}
-                        (dds/input-text {:id "cacao-token" :type "password" :autocomplete "off" :spellcheck "false"}))
-        (dds/form-field {:label (t options "データベース" "Database") :for "write-db"}
-                        (dds/input-text {:id "write-db" :autocomplete "off" :placeholder "agent-memory"}))
-        (dds/form-field {:label (t options "DatomicトランザクションEDN" "Datomic transaction EDN") :for "write-tx"
+                        (ui/input-text {:id "cacao-token" :type "password" :autocomplete "off" :spellcheck "false"}))
+        (ui/form-field {:label (t options "データベース" "Database") :for "write-db"}
+                        (ui/input-text {:id "write-db" :autocomplete "off" :placeholder "agent-memory"}))
+        (ui/form-field {:label (t options "DatomicトランザクションEDN" "Datomic transaction EDN") :for "write-tx"
                          :support (t options "row add/retractとschema transactionを明示的にreviewして実行します。"
                                             "Review row add/retract and schema transactions explicitly before running them.")}
-                        (dds/textarea {:id "write-tx" :rows 6 :spellcheck "false"}))
-        (dds/button (t options "Transactionを実行" "Run the transaction") {:type :solid-fill :attrs {:id "row-write" :type "button"}})
-        (dds/form-field {:label "Cypher CREATE" :for "cypher-write-query"
+                        (ui/textarea {:id "write-tx" :rows 6 :spellcheck "false"}))
+        (ui/button (t options "Transactionを実行" "Run the transaction") {:type :solid-fill :attrs {:id "row-write" :type "button"}})
+        (ui/form-field {:label "Cypher CREATE" :for "cypher-write-query"
                          :support (t options "bounded parserが受理するCREATEのみ。一般的なCypher write全体ではありません。"
                                             "Only CREATE statements the bounded parser accepts — not Cypher writes in general.")}
-                        (dds/textarea {:id "cypher-write-query" :rows 4 :spellcheck "false"}))
-        (dds/button (t options "Cypher writeを実行" "Run the Cypher write") {:type :outline :attrs {:id "cypher-write" :type "button"}})
+                        (ui/textarea {:id "cypher-write-query" :rows 4 :spellcheck "false"}))
+        (ui/button (t options "Cypher writeを実行" "Run the Cypher write") {:type :outline :attrs {:id "cypher-write" :type "button"}})
         [:p {:id "write-state" :class "kb-footnote" :data-bad "0" :aria-live "assertive"} ""]))
-     (dds/section {:title (t options "RBAC権限付与 · Controlled Beta"
+     (ui/section {:title (t options "RBAC権限付与 · Controlled Beta"
                              "RBAC authority grants · Controlled Beta")}
-       (dds/card
+       (ui/card
         [:p (t options "grantは通常のUI設定ではなく、content-addressed authority basisが参照する専用 "
                 "A grant is not an ordinary UI setting: it is committed with CACAO to the dedicated ")
              [:code "__authority"]
              (t options " graphへCACAO付きでcommitします。"
                         " graph that the content-addressed authority basis references.")]
-        (dds/form-field {:label (t options "サブジェクトDID" "Subject DID") :for "rbac-subject"}
-                        (dds/input-text {:id "rbac-subject" :autocomplete "off" :placeholder "did:key:..."}))
-        (dds/form-field {:label (t options "権限" "Permission") :for "rbac-permission"}
-                        (dds/select {:id "rbac-permission"}
+        (ui/form-field {:label (t options "サブジェクトDID" "Subject DID") :for "rbac-subject"}
+                        (ui/input-text {:id "rbac-subject" :autocomplete "off" :placeholder "did:key:..."}))
+        (ui/form-field {:label (t options "権限" "Permission") :for "rbac-permission"}
+                        (ui/select {:id "rbac-permission"}
                                     [["data:read" "data:read"] ["data:write" "data:write"] ["audit:read" "audit:read"] ["audit:export" "audit:export"]]))
-        (dds/button (t options "Grantをcommit" "Commit the grant")
+        (ui/button (t options "Grantをcommit" "Commit the grant")
                      {:type :solid-fill :attrs {:id "rbac-apply" :type "button"}})))])
 
 (defn activity-panel [options]
   [:div {:id "activity" :data-panel true}
-     (dds/section {:title (t options "監査ログ" "Audit log")}
-       (dds/card
+     (ui/section {:title (t options "監査ログ" "Audit log")}
+       (ui/card
         [:p (t options "このtenantに対してedgeが処理したreceiptです。別tenantの履歴は表示されません。"
                 "Receipts the edge processed for this tenant. No other tenant's history appears here.")]
         [:p {:id "audit-state" :class "kb-footnote" :data-bad "0" :aria-live "polite"} ""]
@@ -1360,31 +1362,31 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
                 [:th (t options "リクエストID" "Request id")]]]
          [:tbody {:id "audit-rows"}]]
         [:div {:class "kb-actions"}
-         (dds/button (t options "さらに読み込む" "Load more") {:type :outline :attrs {:id "audit-more" :style "display:none"}})
-         (dds/button (t options "NDJSONをexport" "NDJSON export")
+         (ui/button (t options "さらに読み込む" "Load more") {:type :outline :attrs {:id "audit-more" :style "display:none"}})
+         (ui/button (t options "NDJSONをexport" "NDJSON export")
                      {:type :outline :attrs {:id "audit-export" :type "button"}})]))])
 
 (defn plan-panel [options]
   [:div {:id "plan" :data-panel true}
-     (dds/section {:title (t options "バックアップ / PITR操作 · Controlled Beta"
+     (ui/section {:title (t options "バックアップ / PITR操作 · Controlled Beta"
                              "Backup / PITR operations · Controlled Beta")}
-       (dds/card
+       (ui/card
         [:p (t options "現在のcontent-addressed basisとdbStatsをimmutable checkpoint metadataとして保存し、basis_tのas-of readで復旧可能性を訓練します。破壊的overwriteは行いません。"
                 "Saves the current content-addressed basis and dbStats as immutable checkpoint metadata, then drills recoverability with an as-of read at basis_t. No destructive overwrite happens.")]
-        (dds/form-field {:label (t options "データベース" "Database") :for "backup-db"}
-                        (dds/input-text {:id "backup-db" :autocomplete "off" :placeholder "agent-memory"}))
-        (dds/form-field {:label (t options "訓練用basis_t" "basis_t for drill") :for "backup-t"}
-                        (dds/input-text {:id "backup-t" :inputmode "numeric" :autocomplete "off"}))
+        (ui/form-field {:label (t options "データベース" "Database") :for "backup-db"}
+                        (ui/input-text {:id "backup-db" :autocomplete "off" :placeholder "agent-memory"}))
+        (ui/form-field {:label (t options "訓練用basis_t" "basis_t for drill") :for "backup-t"}
+                        (ui/input-text {:id "backup-t" :inputmode "numeric" :autocomplete "off"}))
         [:div {:class "kb-actions"}
-         (dds/button (t options "Checkpointを記録" "Record a checkpoint") {:type :outline :attrs {:id "backup-checkpoint" :type "button"}})
-         (dds/button (t options "PITR読み取り訓練" "PITR read drill")
+         (ui/button (t options "Checkpointを記録" "Record a checkpoint") {:type :outline :attrs {:id "backup-checkpoint" :type "button"}})
+         (ui/button (t options "PITR読み取り訓練" "PITR read drill")
                      {:type :solid-fill :attrs {:id "recovery-drill" :type "button"}})]
         [:p {:id "backup-state" :class "kb-footnote" :data-bad "0" :aria-live "assertive"} ""]
         [:p {:class "kb-footnote kb-mut"} (t options "新databaseへのmaterialize、RPO/RTOを伴うproduction restore orchestrationは未実装です。"
                    "Materializing into a new database, and production restore orchestration with RPO/RTO, are not implemented.")]))
      (:benchmark options)
-     (dds/section {:title (t options "アクセシビリティ検証" "Accessibility validation")}
-       (dds/card
+     (ui/section {:title (t options "アクセシビリティ検証" "Accessibility validation")}
+       (ui/card
         [:p (t options "このdocumentで実行したsemantic self-checkです。自動検査は実利用者テストの代替ではありません。"
                 "A semantic self-check run on this document. Automated checks do not replace testing with real users.")]
         [:ul {:id "a11y-results"}]
@@ -1399,14 +1401,14 @@ return {dispose:function(){disposed=true;listeners.forEach(function(x){x[0].remo
   ;; workbench drops the workbench's own heading and lead (one fact, one home);
   ;; the tenant line and load state stay.
   ([{:keys [header footer title heading-level intro?] :or {intro? true} :as options}]
-  [:div {:class "dds-ext-container kb-console"}
+  [:div {:class "ck-container kb-console"}
    [:a {:class "kb-skip" :href "#console-main"}
     (t options "管理画面の本文へ移動" "Skip to the console body")]
    ;; The Worker serves this document only after resolving a viewer.
    header
    [:header {:class "kb-workbench-header"}
     (when intro?
-      (dds/heading (or heading-level 1) (or title (t options "GraphDBワークベンチ" "GraphDB workbench")) {:size "28"}))
+      (ui/heading (or heading-level 1) (or title (t options "GraphDBワークベンチ" "GraphDB workbench")) {:size "28"}))
     (when intro?
       [:p {:class "kb-lead"}
        (t options "データベースを選び、グラフ・表・クエリで中身を調べます。"

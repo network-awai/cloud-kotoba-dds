@@ -1,7 +1,7 @@
 {:system/id :cloud-kotoba-dds
  :system/version "0.3.0-alpha"
  :system/status :reusable-chat-components-and-study
- :foundation :jp-go-dds
+ :foundation :cloud-kotoba-dds
  :production-adoption {:chat-components ["network-awai/cloud-murakumo-site"] :other-study-components :not-started}
  :locales {:implemented ["ja" "en"]
            :ui-independent-of [:source-language :reply-language]
@@ -15,7 +15,7 @@
                      :host-owns [:authentication :transport :billing :readiness]
                      :snapshot-limits {:rows 100 :nodes 40 :edges 80}
                      :live-tenant-qualified false}
-  :language-selector {:base :jp-go-dds/language-selector
+  :language-selector {:base :cloud-kotoba-dds/language-selector
                       :preserves [:draft :route :source-content :reply-language]
                       :keys [:escape :arrow-up :arrow-down :home :end :enter]
                       :focus-return :opener}
@@ -53,23 +53,23 @@
                    :backdrop-click :no-action
                    :gesture-only-actions false
                    ;; the component (2026-09-16): cloud-kotoba-dds.sheet on
-                   ;; jp-go-dds.behavior's dialog — the platform's trap /
-                   ;; Escape / focus return, DADS modal-dialog markup
+                   ;; cloud-kotoba-dds.behavior dialog — native focus trap /
+                   ;; Escape / focus return, standalone modal-dialog markup
                    :status :reusable :component :sheet/settings-sheet
                    :source "src/cloud_kotoba_dds/sheet.cljk"
-                   :behavior :jp-go-dds.behavior/dialog
+                   :behavior :cloud-kotoba-dds.behavior/dialog
                    :measured-by :shinkansen.audit/behaviors-delivered}
   :theme {:status :reusable :source "src/cloud_kotoba_dds/theme.cljk"
           ;; the default tokens and document defaults of every Kotoba app:
-          ;; the --hig-* contract as jp-go-dds's bridge (128), the chrome
-          ;; defaults app.itonami.cloud's bots app set by hand, the one
-          ;; stylesheet and the scripts a host ships, light / dark / system
-          ;; on the shinkansen contract (default system)
-          :tokens :jp-go-dds.tokens/hig->dads
+          ;; the --hig-* contract mapped onto standalone AWAI-4144 semantic
+          ;; tokens (128), the chrome defaults, the one stylesheet and the
+          ;; scripts a host ships, light / dark / system on the shinkansen
+          ;; contract (default system)
+          :tokens :cloud-kotoba-dds.tokens/hig-tokens
           :theme-contract :shinkansen.theme
           :default-mode :system
           :production-adoption ["kotoba-lang/app-kotoba-cloud"]}
-  :behavior {:runtime :jp-go-dds.behavior/script
+  :behavior {:runtime :cloud-kotoba-dds.behavior/script
              :markers [:dialog :menu :tabs :disclosure :radiogroup :toast :combobox]
              :hosts [:shell/account-entry :switch/theme-switch :sheet/settings-sheet]
              :measured-by :shinkansen.audit/behaviors-delivered}
@@ -90,16 +90,16 @@
                  :authority :none :network-resolution :not-implemented}
   :motion {:press-ms 100 :reveal-ms 180 :panel-ms 240
             ;; the same three numbers are --hig-motion-press / -reveal /
-            ;; -panel (jp-go-dds.tokens/motion); theme_test asserts equality
-            :source :jp-go-dds.tokens/motion
+            ;; -panel (cloud-kotoba-dds.tokens/motion); theme_test asserts equality
+            :source :cloud-kotoba-dds.tokens/motion
             :reduced-motion [:system :user] :reduced-behavior :immediate}}
  :touch {:target-css-px 44 :coarse-pointer-target-css-px 48
          :touch-action :manipulation :drag-only-actions false
          :scroll-capture false :native-selection-preserved true
          :native-zoom-preserved true :native-edge-back-preserved true}
  :verification {:automated-viewport-targets [320 360 390 768 1280]
-                ;; the width bands are jp-go-dds.tokens/breakpoints =
+                ;; the width bands are cloud-kotoba-dds.tokens/breakpoints =
                 ;; shinkansen.viewport/breakpoints (theme_test asserts)
-                :bands :jp-go-dds.tokens/breakpoints
+                :bands :cloud-kotoba-dds.tokens/breakpoints
                 :device-required [:ios-safari-keyboard :android-chrome-keyboard :voiceover :talkback]
                 :not-certified [:rtl :all-colors-contrast :real-device-ime :haptics]}}

@@ -5,24 +5,17 @@
    send, the λ theme toggle. Rendered to examples/chat.html and scored with
    shinkansen.audit (floor 90). Run from the repo root:
 
-     kbb --backend sci --classpath src:resources:../jp-go-digital-design-system/src:../html/src:../css/src:../text/src:../shinkansen/src examples/chat.cljk"
+     kbb --backend sci --classpath src:resources:../html/src:../text/src:../shinkansen/src examples/chat.cljk"
   (:require [cloud-kotoba-dds.chat :as chat]
             [cloud-kotoba-dds.styles :as styles]
             [cloud-kotoba-dds.browser :as browser]
             [cloud-kotoba-dds.tokens :as ck]
             [cloud-kotoba-dds.switch :as switch]
+            [cloud-kotoba-dds.page :as page]
             [shinkansen.interaction :as interaction]
             [shinkansen.theme :as theme-contract]
             [shinkansen.audit :as audit]
-            [jp-go-dds.page :as page]
-            [jp-go-dds.tokens :as tokens]
-            ["node:fs" :as fs]
-            ["node:path" :as path]))
-
-(def dds-css
-  (let [candidates ["resources/jp_go_dds/dds.css" "../jp-go-digital-design-system/resources/jp_go_dds/dds.css"]]
-    (or (some #(when (fs/existsSync %) (fs/readFileSync % "utf8")) candidates)
-        (throw (ex-info "jp-go-dds dds.css not found" {:looked candidates})))))
+            ["node:fs" :as fs]))
 
 (def view
   (chat/workspace {:id "main" :data-history "drawer"}
@@ -66,16 +59,14 @@ document.querySelector('#history-close').onclick=()=>{side.classList.remove('is-
 (def html
   (page/->page
    {:title "Conversation example"
-    :description "cloud-kotoba-dds conversation pattern — dark-first tokens, no dividing lines, the λ theme toggle"
+    :description "cloud-kotoba-dds conversation pattern — standalone AWAI-4144 tokens, the λ theme toggle"
     :lang "en"
-    :css dds-css
     :dark? true
-    :app-css (str tokens/bridge-css "\n" ck/css "\n" styles/css "\n" switch/lambda-css "\n"
+    :app-css (str styles/css "\n" switch/lambda-css "\n"
                   "body{margin:0;font-family:system-ui,sans-serif;color:var(--ck-text);background:var(--ck-surface-ground)}"
-                  ".chat-workspace{height:100dvh}"
-                  ".dads-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}")
+                  ".chat-workspace{height:100dvh}")
     :head [[:script theme-contract/head-script]]}
-   [:a {:href "#main" :class "dads-visually-hidden"} "Skip to content"]
+   [:a {:href "#main" :class "ck-visually-hidden"} "Skip to content"]
    view
    [:script interaction/runtime]
    [:script switch/script]

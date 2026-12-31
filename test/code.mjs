@@ -13,8 +13,8 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
-// What the pattern owns, measured in a browser on BOTH surfaces (light, and
-// jp-go-dds's dark layer via data-theme) at 390 and 1440: the wrapping block
+// What the pattern owns, measured in a browser on BOTH surfaces (light and
+// dark via data-theme on standalone AWAI-4144 tokens) at 390 and 1440: the wrapping block
 // never clips a line and never widens the page; the scrolling block scrolls
 // and is keyboard-reachable; every token class is a colour DIFFERENT from
 // plain text and every one reads at AA (>= 4.5:1) on the block's surface;

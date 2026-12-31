@@ -1,19 +1,19 @@
-;; Regenerate the offline Bot fixture; reuse the preview's vendored DADS tokens.
+;; Regenerate the offline Bot fixture with standalone AWAI-4144 semantic tokens.
 ;; usage: basilisp run source/bots-example.lpy
 (ns bots-example
-  (:import pathlib re sys))
+  (:import pathlib sys))
 
 (def script (first (filter #(.endswith % "bots-example.lpy") sys/argv)))
 (def root (.-parent (.-parent (.resolve (pathlib/Path script)))))
-(def source (.read-text (.joinpath root "index.html")))
-(def tokens (.group (re/search #":root\s*\{[^}]+\}" source)))
 
-;; The page, with TOKENS standing in for the :root block above.
 (def template
 "<!doctype html><html lang=\"ja\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Bot component — Cloud Kotoba DDS</title>
-<style>/* DADS palette: see ../assets/LICENSE-DADS and LICENSE-jp-go-dds. */
-TOKENS
-body{font-family:system-ui,sans-serif;margin:0;padding:1.5rem;color:var(--color-neutral-solid-gray-900);background:var(--color-neutral-solid-gray-50)}main{max-width:64rem;margin:auto}h1{font-size:1.75rem}h2{font-size:1.125rem;margin-top:2rem}.grid{display:flex;flex-wrap:wrap;gap:1rem}.card{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1rem;background:var(--color-neutral-white);border-radius:1rem;min-width:6rem}.card .ck-bot{width:3.75rem;height:3.75rem}button,select{font:inherit;padding:.5rem}label{display:inline-flex;gap:.5rem;align-items:center;margin:.5rem}button:focus-visible,select:focus-visible{outline:3px solid var(--color-primitive-blue-600);outline-offset:3px}small{max-width:10rem}a{color:var(--color-primitive-blue-700)}</style>
+<style>/* Standalone AWAI-4144 semantic tokens (light and dark, WCAG 2.2 AA). */
+:root{color-scheme:light;--paper:#f6f3ec;--surface:#fffdf7;--ink:#172c29;--muted:#415e57;--action:#00655b;--action-hover:#005047;--on-action:#fffdf7;--focus:#8e381e;--line:#71867e;--radius:.875rem;--ck-palette-blue:#005266;--ck-palette-green:#166534;--ck-palette-red:#b42318;--ck-palette-orange:#9a3412;--ck-palette-cyan:#0f5e7e;--ck-palette-purple:#6b21a8;--ck-palette-pink:#9d174d;--ck-palette-yellow:#7c5800;--ck-palette-gray:#415e57;--ck-palette-teal:#00655b;--ck-palette-brown:#8e381e}
+@media(prefers-color-scheme:dark){:root:root{color-scheme:dark;--paper:#101918;--surface:#1b2926;--ink:#f0f5ee;--muted:#b4c8bf;--action:#8ee0c5;--action-hover:#a9eedd;--on-action:#0d241d;--focus:#ffac84;--line:#899e94;--ck-palette-blue:#7dd3fc;--ck-palette-green:#86efac;--ck-palette-red:#fca5a5;--ck-palette-orange:#fdba74;--ck-palette-cyan:#67e8f9;--ck-palette-purple:#d8b4fe;--ck-palette-pink:#f9a8d4;--ck-palette-yellow:#fde047;--ck-palette-gray:#b4c8bf;--ck-palette-teal:#8ee0c5;--ck-palette-brown:#ffac84}}
+:root:root[data-theme=\"light\"]{color-scheme:light;--paper:#f6f3ec;--surface:#fffdf7;--ink:#172c29;--muted:#415e57;--action:#00655b;--action-hover:#005047;--on-action:#fffdf7;--focus:#8e381e;--line:#71867e;--ck-palette-blue:#005266;--ck-palette-green:#166534;--ck-palette-red:#b42318;--ck-palette-orange:#9a3412;--ck-palette-cyan:#0f5e7e;--ck-palette-purple:#6b21a8;--ck-palette-pink:#9d174d;--ck-palette-yellow:#7c5800;--ck-palette-gray:#415e57;--ck-palette-teal:#00655b;--ck-palette-brown:#8e381e}
+:root:root[data-theme=\"dark\"]{color-scheme:dark;--paper:#101918;--surface:#1b2926;--ink:#f0f5ee;--muted:#b4c8bf;--action:#8ee0c5;--action-hover:#a9eedd;--on-action:#0d241d;--focus:#ffac84;--line:#899e94;--ck-palette-blue:#7dd3fc;--ck-palette-green:#86efac;--ck-palette-red:#fca5a5;--ck-palette-orange:#fdba74;--ck-palette-cyan:#67e8f9;--ck-palette-purple:#d8b4fe;--ck-palette-pink:#f9a8d4;--ck-palette-yellow:#fde047;--ck-palette-gray:#b4c8bf;--ck-palette-teal:#8ee0c5;--ck-palette-brown:#ffac84}
+body{font-family:system-ui,sans-serif;margin:0;padding:1.5rem;color:var(--ink);background:var(--paper)}main{max-width:64rem;margin:auto}h1{font-size:1.75rem}h2{font-size:1.125rem;margin-top:2rem}.grid{display:flex;flex-wrap:wrap;gap:1rem}.card{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:6rem}.card .ck-bot{width:3.75rem;height:3.75rem}button,select{font:inherit;min-height:44px;padding:.5rem .875rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);cursor:pointer}label{display:inline-flex;gap:.5rem;align-items:center;margin:.5rem}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}small{max-width:10rem;color:var(--muted)}a{color:var(--action)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){.card,button,select{border-color:CanvasText}:focus-visible{outline:3px solid Highlight}}</style>
 <link rel=\"stylesheet\" href=\"../resources/cloud_kotoba_dds/bot.css\"><main><h1>Bot の顔と動き</h1><p>同じ Bot は、状態が変わっても同じ顔。これは架空の Bot による見本です。</p><label>状態 <select id=\"state\"></select></label><button id=\"motion\" aria-pressed=\"false\">動きを止める</button>
 <h2>それぞれの色と形</h2><div class=\"grid\" id=\"identities\"></div><h2>同じ色・形でも異なる顔</h2><div class=\"grid\" id=\"siblings\"></div><h2>作業状態</h2><div class=\"grid\" id=\"states\"></div><p>端末の「視差効果を減らす」に対応。実際の状態は隣のテキストで伝えます。</p><a href=\"../BOT_COMPONENTS.md\">組み込み方</a></main>
 <script src=\"../resources/cloud_kotoba_dds/bot.js\"></script><script>
@@ -24,6 +24,6 @@ for(let i=0;i<8;i++)card('siblings',{id:'demo-engineer-'+i,avatar:{color:'blue',
 api.states.forEach((status,i)=>{const o=document.createElement('option');o.value=status;o.textContent=labels[i];state.append(o);card('states',{id:'demo-state',avatar:{color:'teal',glyph:'bean'},status},labels[i]);});
 state.addEventListener('change',()=>nodes.filter(x=>x.live).forEach(x=>{x.options.status=state.value;api.update(x.n,x.options);}));
 motion.addEventListener('click',()=>{const off=motion.getAttribute('aria-pressed')!=='true';motion.setAttribute('aria-pressed',String(off));motion.textContent=off?'動きを再開':'動きを止める';nodes.forEach(x=>{x.options.motion=off?'off':'auto';api.update(x.n,x.options);});});
-</script></html>")
+</script></html>\n")
 
-(.write-text (.joinpath root "examples/bots.html") (.replace template "TOKENS" tokens))
+(.write-text (.joinpath root "examples/bots.html") template)

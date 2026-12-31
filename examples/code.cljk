@@ -1,26 +1,12 @@
 (ns examples.code
   "Generates examples/code.html — the code-block fixture test/code.mjs
    drives: every language the tokenizer knows, a wrapping block and a
-   scrolling one, the copy control, inline code, on the real DADS palette
-   with jp-go-dds's dark layer so both surfaces can be measured. Reads
-   the vendored dds.css from the jp-go-dds checkout: $JP_GO_DDS or the
-   west sibling ../jp-go-digital-design-system."
+   scrolling one, the copy control, inline code, on standalone AWAI-4144
+   light and dark tokens."
   (:require [cloud-kotoba-dds.code :as code]
-            [jp-go-dds.page :as page]
-            [jp-go-dds.tokens :as tokens]
-            [jp-go-dds.theme-toggle :as theme-toggle]
-            ["node:fs" :as fs]
-            ["node:path" :as path]))
-
-(def dds-root
-  (or (.-JP_GO_DDS (.-env js/process))
-      (path/resolve "../jp-go-digital-design-system")))
-
-(def dds-css
-  (let [f (path/join dds-root "resources" "jp_go_dds" "dds.css")]
-    (when-not (.existsSync fs f)
-      (throw (ex-info (str "vendored dds.css not found: " f " — set JP_GO_DDS to the jp-go-dds checkout") {})))
-    (.readFileSync fs f "utf8")))
+            [cloud-kotoba-dds.page :as page]
+            [cloud-kotoba-dds.switch :as switch]
+            ["node:fs" :as fs]))
 
 (def app-css
   "body{margin:0;padding:var(--hig-spacing-5);font-family:var(--hig-font-text);color:var(--hig-color-label);background:var(--hig-color-system-background)}main{max-width:44rem;margin-inline:auto}h1{font-size:var(--hig-text-title1-font-size)}h2{margin-block:var(--hig-spacing-6) var(--hig-spacing-3)}p{max-width:40rem;line-height:1.7}.toolbar{display:flex;justify-content:flex-end}")
@@ -39,7 +25,7 @@
 
 (def view
   [:main {:id "main"}
-   [:div {:class "toolbar"} theme-toggle/control]
+   [:div {:class "toolbar"} switch/lambda-control]
    [:h1 "Code block example"]
    [:p "Every token is coloured server-side; the copy control appears once the runtime is loaded; "
     (code/inline "kc_pat_<your-token>") " is inline code."]
@@ -62,9 +48,8 @@
    (code/block {:lang :text :id "text" :copy? false} "no language, no colours, still a block")])
 
 (.writeFileSync fs "examples/code.html"
-  (page/->page {:title "Code block example" :lang "en"
-                :css dds-css :dark? true
-                :app-css (str tokens/bridge-css theme-toggle/css code/css app-css)
-                :head [[:script theme-toggle/script]]}
+  (page/->page {:title "Code block example" :lang "en" :dark? true
+                :app-css (str switch/lambda-css "\n" code/css "\n" app-css)
+                :head [[:script switch/lambda-head-script]]}
                view
                [:script code/script]))

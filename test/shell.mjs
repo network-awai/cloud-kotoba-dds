@@ -46,7 +46,7 @@ try{for(const width of [390,1440]){
  assert.ok(menu.inViewport,'menu inside the viewport '+JSON.stringify(menu));
  if(width>=1024)assert.ok(menu.overlapsRail,'on the rail band the menu floats over the rail '+JSON.stringify(menu));
  // Escape closes and returns focus to the chip; click outside closes
- // the menu is jp-go-dds.behavior's since 2026-09-16: the popup's hidden= is the state
+ // the menu is cloud-kotoba-dds.behavior's: the popup's hidden= is the state
  const menuOpen=()=>page.evaluate(()=>!document.querySelector('[data-ck-account=session] [data-menu-popup]').hidden);
  assert.equal(await menuOpen(),true,'menu open');
  assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('role')),'menuitem','focus moved into the menu');
@@ -62,5 +62,5 @@ try{for(const width of [390,1440]){
  // sign-out stays the host's
  await page.locator('.ck-account__chip').click();await page.locator('#sign-out').click();
  assert.equal(await page.locator('#credit').textContent(),'signed out');
- assert.deepEqual(errors,[]);await page.close();console.log('PASS',width,'sticky top bar, floating account menu (rail unmoved) on jp-go-dds.behavior, ArrowDown/Escape/outside, host sign-out');
+ assert.deepEqual(errors,[]);await page.close();console.log('PASS',width,'sticky top bar, floating account menu (rail unmoved) on cloud-kotoba-dds.behavior, ArrowDown/Escape/outside, host sign-out');
 }}finally{await browser.close();server.closeAllConnections();server.close();}

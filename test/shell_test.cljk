@@ -1,14 +1,14 @@
 (ns shell-test
   "The shell chrome on the behavior layer (2026-09-16): the account entry is a
-   jp-go-dds.behavior menu — the markers the runtime selects and the audit
+   cloud-kotoba-dds.behavior menu — the markers the runtime selects and the audit
    measures are on the markup, and the shell's own script only fills and
    reveals.
 
-    kbb --backend sci --classpath src:test:../jp-go-digital-design-system/src:../text/src:../shinkansen/src:../css/src:../html/src test/shell_test.cljk"
+    kbb --backend sci --classpath src:test:../text/src:../shinkansen/src:../html/src test/shell_test.cljk"
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [kotoba.lang.text :as str]
             [cloud-kotoba-dds.shell :as shell]
-            [jp-go-dds.behavior :as behavior]
+            [cloud-kotoba-dds.behavior :as behavior]
             [shinkansen.audit :as audit]
             [html.core :as html]))
 
@@ -56,7 +56,7 @@
         ax (fn [r id] (first (filter #(= id (:id %)) (:axes r))))
         report (audit/score-document {:file "d" :html (str "<html><head><style>" shell/css "</style></head>" pretty "</html>")} ctx)]
     (testing "the order: skip, runtime, main (topbar first inside), rail, footer"
-      (is (str/starts-with? h "<body><a class=\"ck-skip dads-button\" data-type=\"outline\" data-size=\"sm\" href=\"#main\">本文へ</a><span id=\"copy\" hidden></span><main id=\"main\" class=\"kc-sb-main\"><header class=\"ck-topbar\" data-chrome=\"top\">"))
+      (is (str/starts-with? h "<body><a class=\"ck-skip ck-btn\" data-variant=\"outline\" data-size=\"sm\" href=\"#main\">本文へ</a><span id=\"copy\" hidden></span><main id=\"main\" class=\"kc-sb-main\"><header class=\"ck-topbar\" data-chrome=\"top\">"))
       (is (< (str/index-of h "<main") (str/index-of h "data-chrome=\"rail\"") (str/index-of h "<footer")))
       (is (str/includes? h "<nav class=\"kc-sb\" aria-label=\"app\" data-chrome=\"rail\">") "the app's nav, the marker stamped on it")
       (is (str/includes? h "<h1>Page</h1><p>body</p></main>") "the body follows the banner inside main"))
