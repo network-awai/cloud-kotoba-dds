@@ -5,8 +5,9 @@
    is APP css here on purpose: the pattern owns the two layers, not the
    app's rail geometry."
   (:require [cloud-kotoba-dds.shell :as shell]
-            [jp-go-dds.behavior :as behavior]
-            [jp-go-dds.tokens :as tokens]
+            [cloud-kotoba-dds.behavior :as behavior]
+            [cloud-kotoba-dds.tokens :as tokens]
+            [cloud-kotoba-dds.primitives :as ui]
             [html.core :as html]
             ["node:fs" :as fs]))
 
@@ -22,7 +23,7 @@
   (list
    [:main {:id "main"}
     (shell/topbar {:section (shell/section-label "MAIN" "Docs")
-                   :actions [[:a {:class "dads-button" :data-type "outline" :data-size "sm" :href "#"} "Docs"]
+                   :actions [[:a {:class "ck-btn" :data-variant "outline" :data-size "sm" :href "#"} "Docs"]
                              [:span {:id "credit"} "$0.00"]]})
     [:h1 "Shell chrome example"]
     (for [i (range 40)]
@@ -48,8 +49,7 @@ document.getElementById('sign-out').onclick=()=>{document.getElementById('credit
         [:html {:lang "en"}
          [:head [:meta {:charset "utf-8"}] [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
           [:title "Shell chrome example"]
-          ;; behavior/css carries the menu's float layer since 2026-09-16
-          [:style (str tokens/bridge-css behavior/css shell/css app-css)]]
+          [:style (str tokens/skin-css "\n" tokens/css "\n" ui/css "\n" behavior/css "\n" shell/css "\n" app-css)]]
          [:body view]])
        ;; the behavior runtime answers the menu; the shell script fills the chip
        "<script>" behavior/script shell/script demo-script "</script>"))

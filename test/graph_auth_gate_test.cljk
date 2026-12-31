@@ -1,7 +1,7 @@
 (ns graph-auth-gate-test
   "LOCKED auth-gate contract for graph.kotoba.cloud consumption.
 
-    kbb --backend sci --classpath src:test:../jp-go-digital-design-system/src:../text/src:../shinkansen/src:../css/src:../html/src test/graph_auth_gate_test.cljk"
+    kbb --backend sci --classpath src:test:../text/src:../shinkansen/src:../html/src test/graph_auth_gate_test.cljk"
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [kotoba.lang.text :as str]
             [cloud-kotoba-dds.graph-workbench :as graph]))

@@ -3,13 +3,12 @@
             ["node:crypto" :as crypto]
             [clojure.string :as str]
             [html.core :as html]
-            [jp-go-dds.page :as page]
-            [jp-go-dds.core :as dds]
-            [jp-go-dds.behavior :as behavior]
-            [jp-go-dds.tokens :as tokens]))
+            [cloud-kotoba-dds.page :as page]
+            [cloud-kotoba-dds.primitives :as ui]
+            [cloud-kotoba-dds.behavior :as behavior]
+            [cloud-kotoba-dds.tokens :as tokens]))
 
 (def root (or (first *command-line-args*) "."))
-(def upstream (or (second *command-line-args*) (throw (ex-info "Pass output path and jp-go-dds checkout path" {}))))
 (def fixture "{\"title\":\"ひとつの操作言語\",\"version\":1,\"body\":\"色だけでなく、配置と振る舞いを共有する。\"}\n")
 (defn base32 [bytes]
   (let [alphabet "abcdefghijklmnopqrstuvwxyz234567"]
@@ -61,7 +60,7 @@
        [:article {:class "assistant-message"}
         [:p {:class "speaker"} [:span {:class "mini-mark"} "k"] "Basho"]
         [:h2 "同じ操作には、同じ応答を。"]
-        [:p "DADS の読みやすさと安定した部品を土台に、会話・編集・参照に共通の枠組みを重ねます。"]
+        [:p "AWAI-4144 の読みやすいトークンを土台に、会話・編集・参照に共通の枠組みを重ねます。"]
         [:p "スマートフォンでは一つの作業に集中し、大きな画面では一覧と詳細を隣に置きます。"]
         (artifact)
         [:details {:class "run-details"} [:summary [:span {:class "status-dot"}] "完了 · 詳細を表示"]
@@ -96,11 +95,11 @@
    [:a {:class "text-link" :href "#workspace"} "← 会話へ戻る"]])
 (defn components []
   [:section {:id "components" :class "page" :tabindex "-1"}
-   (heading "03 / COMPONENTS" "独自に描き直さないための、共有部品。" "DADS の基礎部品と、Kotoba が所有するアプリのパターンを分ける。")
+   (heading "03 / COMPONENTS" "独自に描き直さないための、共有部品。" "AWAI-4144 の基礎トークンと、Kotoba が所有するアプリのパターンを分ける。")
    [:div {:class "component-grid"}
-    [:article {:class "tile"} (badge "jp-go-dds / 再利用") [:h2 "基本操作"]
-     [:p "ボタン・フォーカス・文字・色は DADS を継承。"]
-     (dds/button "会話の見本へ" {:href "#workspace" :type :solid-fill})]
+    [:article {:class "tile"} (badge "cloud-kotoba-dds / 基礎") [:h2 "基本操作"]
+     [:p "ボタン・フォーカス・文字・色は AWAI-4144 トークンを継承。"]
+     (ui/button "会話の見本へ" {:href "#workspace" :type :solid-fill})]
     [:article {:class "tile"} (badge "cloud-kotoba-dds / 提案") [:h2 "アカウント入口"] (account)
      [:p {:class "muted"} "小さな識別子と名前。詳細は必要なときに開く。"]]
     [:article {:class "tile"} (badge "cloud-kotoba-dds / 提案") [:h2 "成果物へのリンク"] (artifact)
@@ -136,11 +135,11 @@
     [:nav {:aria-label "見本の切替"} [:a {:href "#workspace"} "ワークスペース"] [:a {:href "#content"} "リンク"] [:a {:href "#components"} "コンポーネント"] [:a {:href "#behavior"} "動きと音"]]
     [:div {:class "preferences"} [:label [:input {:id "dark" :type "checkbox"}] "ダーク"] [:label [:input {:id "reduce" :type "checkbox"}] "動きを抑える"]]]
    [:main (workspace) (content-view) (components) (behavior)]
-   [:footer {:class "study-footer"} [:span "jp-go-dds foundations / cloud-kotoba-dds patterns"]
+   [:footer {:class "study-footer"} [:span "AWAI-4144 standalone tokens / cloud-kotoba-dds patterns"]
     [:a {:href "design.md"} "共通設計を読む ↗"]]])
 
 (defn language-menu []
-  (dds/language-selector {:id-prefix "ck-language" :current "ja"
+  (ui/language-selector {:id-prefix "ck-language" :current "ja"
     :languages [{:code "ja" :label "日本語" :href "?lang=ja"}
                 {:code "en" :label "English" :href "?lang=en"}]}))
 (defn settings-sheet []
@@ -170,11 +169,8 @@
    [:script behavior/language-selector-script]
    [:script {:src "assets/interaction.js" :defer true}]])
 (fs/writeFileSync (str root "/index.html")
-  ;; Local html/->html calls the one-arity text/join, absent in this text checkout.
-  ;; Use the same upstream renderer with an explicit host string join; no repo edits.
   (str "<!doctype html>\n" (str/join "" (persistent! (html/render-node
-  (page/page {:title "cloud-kotoba-dds — Design study" :lang "ja"
-               :css (fs/readFileSync (str upstream "/resources/jp_go_dds/dds.css") "utf8")
-               :app-css (str tokens/bridge-css "\n" behavior/language-selector-css "\n" css)} body-v2) (transient []))))))
+  (page/page {:title "cloud-kotoba-dds — Design study" :lang "ja" :dark? true
+              :app-css (str behavior/language-selector-css "\n" css)} body-v2) (transient []))))))
 (fs/writeFileSync (str root "/assets/content-id.txt") (str cid "\n"))
 (println "Built preview" cid)

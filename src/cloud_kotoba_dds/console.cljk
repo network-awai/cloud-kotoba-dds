@@ -3,7 +3,7 @@
   value cell is explicitly one of loading / error / empty / value. The empty
   dash is NOT a state — the host must map each fetch outcome to one cell state
   before hydration. Apps own the data and actions; this owns the structure and
-  the state vocabulary. Load the jp-go-dds token bridge before console/css.")
+  the state vocabulary. Uses standalone AWAI-4144 semantic tokens.")
 
 (def css
   "Token-contract CSS for the console pattern. App CSS may extend it; never
@@ -23,7 +23,7 @@
   ".ck-console__note{color:var(--hig-color-secondary-label);font-size:var(--hig-text-caption1-font-size)}"
   ".ck-console__badge{display:inline-block;padding:2px var(--hig-spacing-2,6px);border-radius:var(--hig-radius-xs,6px);font-size:var(--hig-text-caption2-font-size);font-weight:700;border:1px solid var(--hig-color-separator);color:var(--hig-color-secondary-label)}"
   ".ck-console__badge[data-state=ok]{border-color:var(--hig-color-tint);color:var(--hig-color-tint)}"
-  ".ck-console__badge[data-state=action]{color:var(--hig-palette-orange,var(--color-primitive-orange-800));border-color:currentColor}"
+  ".ck-console__badge[data-state=action]{color:var(--ck-warning);border-color:currentColor}"
   ".ck-console__badge[data-state=error]{color:var(--hig-color-label);border-color:var(--hig-color-label)}"))
 
 (defn panel
@@ -62,7 +62,7 @@
 (defn badge
   "Status badge: one word of state next to a fact. state uses the console
    vocabulary (:ok :action :off :loading :error); label is the visible
-   text (確認済み / 審査中 / 未確認 …). chip-label box style from DADS."
+   text (確認済み / 審査中 / 未確認 …)."
   [label {:keys [state] :or {state :off}}]
   [:span {:class "ck-console__badge"
           :data-state (name state)}

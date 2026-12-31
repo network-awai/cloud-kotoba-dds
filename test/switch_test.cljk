@@ -1,13 +1,13 @@
 (ns switch-test
   "The theme and language switches on the shinkansen contracts.
 
-    kbb --backend sci --classpath src:test:../jp-go-digital-design-system/src:../text/src:../shinkansen/src test/switch_test.cljk"
+    kbb --backend sci --classpath src:test:../text/src:../shinkansen/src test/switch_test.cljk"
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [kotoba.lang.text :as str]
             [cloud-kotoba-dds.switch :as sw]
             [shinkansen.interaction :as interaction]
             [shinkansen.theme :as theme]
-            [jp-go-dds.tokens :as tokens]))
+            [cloud-kotoba-dds.tokens :as tokens]))
 
 (defn- flat [h] (tree-seq (fn [x] (or (vector? x) (seq? x))) seq h))
 (defn- attrs-of [h] (->> (flat h) (filter map?) vec))
@@ -21,7 +21,7 @@
     (is (= ["false" "false" "true"] (mapv :aria-checked opts)) "server renders system until the runtime repaints")
     (is (= "true" (:aria-checked (second (filter :data-mode (attrs-of (sw/theme-switch {:current :dark})))))))
     (is (= "theme-switch" (:data-hydrate (first (attrs-of v)))) "the runtime repaints it by hydrate name")
-    (is (= "radiogroup" (:data-behavior (first (attrs-of v)))) "arrows move and choose through jp-go-dds.behavior (2026-09-16)")
+    (is (= "radiogroup" (:data-behavior (first (attrs-of v)))) "arrows move and choose through cloud-kotoba-dds.behavior")
     (is (= [] (interaction/undeclared-actions {:events {}} (pr-str v))) "theme/set is a framework action")))
 
 (deftest locale-switch-is-explicit-alternates
@@ -37,7 +37,7 @@
 
 (deftest stylesheet-and-script-hold-the-contract
   (let [asked (set (map second (re-seq #"var\((--hig-[a-z0-9-]+)" sw/css)))
-        missing (remove (set (keys tokens/hig->dads)) asked)]
+        missing (remove (set (keys tokens/hig-tokens)) asked)]
     (println (str "SCANNED\t" (count asked) "\thig tokens asked by switch/css"))
     (is (pos? (count asked)))
     (is (empty? missing) (pr-str missing))

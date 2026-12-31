@@ -1,23 +1,15 @@
 (ns examples.bots-workspace
   "Generates examples/bots-workspace.html — the Bots workspace pattern
-   (`cloud-kotoba-dds.bots`) on the jp-go-dds page with the dark layer and
-   the λ theme toggle, filled with fixture Bots — then MEASURES it with the
-   shinkansen framework's document judge (`shinkansen.audit`, 13 axes) and
-   the viewport contract (`shinkansen.viewport`). The number is printed and
-   the floor is enforced: below `floor` the generator exits 1, so a layout
-   change that breaks the document contract cannot land as a green build.
+   (`cloud-kotoba-dds.bots`) on the standalone AWAI-4144 page with dark mode
+   and the λ theme toggle, filled with fixture Bots — then measures it with
+   `shinkansen.audit` and `shinkansen.viewport`.
 
-   Run from the repo root (kbb, SCI backend), with the sibling checkouts on
-   the classpath:
+   Run from the repo root (kbb, SCI backend), with sibling checkouts on the
+   classpath (standalone AWAI-4144 tokens):
 
-     kbb --backend sci --classpath src:resources:../jp-go-digital-design-system/src:../html/src:../css/src:../text/src:../shinkansen/src examples/bots_workspace.cljk
-
-   `dds.css` (the vendored DADS primitives) is read from the jp-go-dds
-   checkout beside this one, or from JP_GO_DDS_CSS. Missing is an error, not
-   an empty stylesheet: a page without primitives measures as broken and
-   would report it as ours."
+     kbb --backend sci --classpath src:resources:../html/src:../text/src:../shinkansen/src examples/bots_workspace.cljk"
   (:require [cloud-kotoba-dds.bots :as bots]
-            [jp-go-dds.behavior :as behavior]
+            [cloud-kotoba-dds.behavior :as behavior]
             [cloud-kotoba-dds.bot :as bot]
             [cloud-kotoba-dds.shell :as shell]
             [cloud-kotoba-dds.switch :as switch]
@@ -27,10 +19,9 @@
             [cloud-kotoba-dds.styles :as styles]
             [cloud-kotoba-dds.composer :as composer]
             [cloud-kotoba-dds.thread :as thread]
+            [cloud-kotoba-dds.page :as page]
             [shinkansen.interaction :as interaction]
             [shinkansen.theme :as theme-contract]
-            [jp-go-dds.page :as page]
-            [jp-go-dds.tokens :as tokens]
             [shinkansen.audit :as audit]
             [shinkansen.viewport :as viewport]
             ["node:fs" :as fs]
@@ -42,11 +33,6 @@
   (or (some (fn [p] (when (and p (.existsSync fs p)) (.readFileSync fs p "utf8"))) candidates)
       (throw (ex-info (str what " not found; looked at " (pr-str (remove nil? candidates)))
                       {:type :example/resource-missing}))))
-
-(def dds-css
-  (read-first [(some-> js/process.env.JP_GO_DDS_CSS)
-               (path/resolve "../jp-go-digital-design-system/resources/jp_go_dds/dds.css")]
-              "jp-go-dds dds.css"))
 
 (def bot-css (read-first [(path/resolve "resources/cloud_kotoba_dds/bot.css")] "bot.css"))
 (def bot-js (read-first [(path/resolve "resources/cloud_kotoba_dds/bot.js")] "bot.js"))
@@ -175,19 +161,17 @@
 (def html
   (page/->page
    {:title "Bots workspace example"
-    :description "cloud-kotoba-dds bots pattern — light and dark on one document"
+    :description "cloud-kotoba-dds bots pattern — standalone AWAI-4144 light and dark tokens"
     :lang "ja"
-    :css dds-css
     :dark? true
-    :app-css (str tokens/bridge-css "\n" ck/css "\n" behavior/css "\n" switch/css "\n" menu/css "\n" status/css "\n" bot-css "\n" shell/css "\n" styles/bots-css "\n" composer/css "\n" thread/css "\n"
-                  "body{margin:0;height:100dvh;display:flex;flex-direction:column;font-family:system-ui,sans-serif;color:var(--hig-color-label);background:var(--hig-color-system-background)}"
+    :app-css (str behavior/css "\n" switch/css "\n" menu/css "\n" status/css "\n" bot-css "\n" shell/css "\n" styles/bots-css "\n" composer/css "\n" thread/css "\n"
+                  "body{margin:0;height:100dvh;display:flex;flex-direction:column;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper)}"
                   ".ex-top{display:flex;align-items:center;justify-content:space-between;gap:var(--hig-spacing-3);padding:var(--hig-spacing-2) var(--hig-spacing-4);border-bottom:1px solid var(--hig-color-separator)}"
                   ".ex-top h1{margin:0;font-size:var(--hig-text-subheadline-font-size)}"
                   ".ex-top__switches{display:flex;align-items:center;gap:var(--hig-spacing-3);flex-wrap:wrap}"
                   "#main{flex:1;min-height:0;display:flex;flex-direction:column}#bots{flex:1;min-height:0}")
-    ;; the stored theme lands before paint; everything else is the runtime's
     :head [[:script theme-contract/head-script]]}
-   [:a {:href "#main" :class "dads-visually-hidden"} "本文へ"]
+   [:a {:href "#main" :class "ck-visually-hidden"} "本文へ"]
    [:header {:class "ex-top"}
     [:h1 "Bots workspace — cloud-kotoba-dds"]
     [:div {:class "ex-top__switches"}
@@ -197,7 +181,7 @@
      (switch/theme-switch {:id "theme"})]]
    [:main {:id "main"} view]
    ops-menu
-   [:p {:id "sent" :class "dads-visually-hidden" :aria-live "polite"}]
+   [:p {:id "sent" :class "ck-visually-hidden" :aria-live "polite"}]
    [:script interaction/runtime]
    ;; the behavior layer: the account menu and the theme switch's arrows
    [:script behavior/script]

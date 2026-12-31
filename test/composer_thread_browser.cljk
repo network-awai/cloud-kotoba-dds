@@ -85,7 +85,9 @@
     (fn [_] (snap page))
     (fn [s] (check! "Escape clicks stop: abort rejects AbortError → 「中止しました。」, idle again" (and (= "中止しました。" (:status s)) (:stopHidden s) (= "送信" (:sendText s))) s))]))
 
-(-> (.launch (.-chromium pw) #js {:headless true})
+(-> (.launch (.-chromium pw) (clj->js (cond-> {:headless true}
+                                         (.. js/process -env -BROWSER_CHANNEL)
+                                         (assoc :channel (.. js/process -env -BROWSER_CHANNEL)))))
     (.then (fn [browser]
              (-> (.newPage browser #js {:viewport #js {:width 1280 :height 800}})
                  (.then (fn [page]

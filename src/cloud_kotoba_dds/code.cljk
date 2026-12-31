@@ -3,30 +3,14 @@
    READS, then COPIES — a figure with a language label, a copy action and
    a <pre> whose tokens are coloured server-side.
 
-   Owner observation 2026-09-15 on kotoba.cloud/docs (Quickstart): the code
-   area was hard to read. One colour for everything; a block inverted
-   against the page (label-on-system-background — on the dark theme a
-   bright grey slab with a black border); the long curl line clipped at
-   the block's right edge with no sign it scrolls; nothing to copy with.
-   Each of those is now a property of the pattern, not of a page.
-
    Highlighting is a pure tokenizer over a rule table per language —
-   no highlight.js: a script-src 'self' host cannot load one, and a
-   document whose colours arrive with a runtime is not the document it
-   claims to be (shinkansen :document = one self-contained file). The
-   colours are DADS ramp steps chosen for AA contrast on BOTH surfaces
-   (`syntax-tokens` carries the measurement) and follow jp-go-dds.dark's
-   primitive mirror unmodified — no second palette.
+   no highlight.js runtime needed. Colours reference standalone AWAI-4144
+   semantic and palette tokens chosen for WCAG 2.2 AA (>= 4.5:1) contrast
+   on both light and dark surfaces (`syntax-tokens`).
 
    The block carries shinkansen.audit's markers: `data-lang` on the <pre>
-   and `language-<x>` on the <code> (:code-language — a block that names
-   no language is a wall of one colour and cannot be announced), and a
-   rule that lets the <pre> scroll or wrap (:pre-overflow).
-
-   Load the jp-go-dds token bridge before css. Pure hiccup + CSS; the
-   browser side is `script`, one JS string the host ships as a file
-   (the copy control is emitted hidden and revealed by it, so a host
-   that ships no script shows no dead control)."
+   and `language-<x>` on the <code> (:code-language) and overflow / wrap
+   rules (:pre-overflow). Pure hiccup + CSS; the browser side is `script`."
   (:require [kotoba.lang.text :as str]))
 
 ;; --- languages -----------------------------------------------------------
@@ -217,8 +201,8 @@
         [:figcaption {:class "ck-code__bar"}
          [:span {:class "ck-code__lang"} (or caption "")]
          (when copy?
-           [:button {:type "button" :class "ck-code__copy dads-button"
-                     :data-type "outline" :data-size "sm"
+           [:button {:type "button" :class "ck-code__copy ck-btn"
+                     :data-variant "outline" :data-size "sm"
                      :data-ck-code "copy" :data-copied copied-label
                      :aria-live "polite" :hidden true}
             copy-label])])
@@ -235,48 +219,31 @@
 ;; --- css -----------------------------------------------------------------
 
 (def syntax-tokens
-  "The syntax colours, one home. Values are DADS ramp steps (jp-go-dds
-   vendored palette) with the --hig-* bridge colour as fallback; the dark
-   theme mirrors each step through jp-go-dds.dark (900 → 300, 800 → 400)
-   so there is no second palette. Measured 2026-09-15 against the two
-   surfaces the block sits on — light gray-50 #f2f2f2 / dark gray-900
-   #1a1a1a — WCAG contrast ratio light / dark:
-     comment  neutral-gray-600 / -300   5.13 / 8.30
-     string   green-900 / -300          7.39 / 8.41
-     key      key-900 (blue) / -300     9.91 / 8.76
-     var      purple-800 / -400         8.25 / 6.65
-     flag     orange-900 / -300         5.45 / 9.06
-     number   cyan-900 / -300           5.21 / 11.58
-     literal  magenta-800 / -400        5.70 / 6.60
-   (The bridge's --hig-palette-green = green-700 measures 3.84 on the
-   light surface and is why the fallback is not the value.)"
-  {"--ck-code-comment" "var(--hig-color-secondary-label)"
-   "--ck-code-string" "var(--color-primitive-green-900,var(--hig-palette-green))"
-   "--ck-code-key" "var(--hig-color-tint)"
-   "--ck-code-var" "var(--color-primitive-purple-800,var(--hig-palette-purple))"
-   "--ck-code-flag" "var(--color-primitive-orange-900,var(--hig-palette-orange))"
-   "--ck-code-number" "var(--color-primitive-cyan-900,var(--hig-palette-cyan))"
-   "--ck-code-literal" "var(--color-primitive-magenta-800,var(--hig-palette-pink))"})
+  "Syntax token colours referencing standalone AWAI-4144 semantic and palette
+   tokens. Every colour meets WCAG 2.2 AA (>= 4.5:1) on both light `--paper`
+   (#f6f3ec) and dark `--paper` (#101918), and differs from plain `--ink`."
+  {"--ck-code-comment" "var(--muted)"
+   "--ck-code-string" "var(--ck-palette-green)"
+   "--ck-code-key" "var(--action)"
+   "--ck-code-var" "var(--ck-palette-purple)"
+   "--ck-code-flag" "var(--focus)"
+   "--ck-code-number" "var(--ck-palette-cyan)"
+   "--ck-code-literal" "var(--ck-palette-pink)"})
 
 (def css
-  "Token-contract CSS for the code block. App CSS may restyle spacing and
-   the bar; the syntax colours are the --ck-code-* properties above (override
-   them on .ck-code, never the .ck-tok-* rules), and the overflow / wrap rule
-   on the <pre> is what :pre-overflow measures."
+  "Token-contract CSS for the code block. Zero raw hex literals."
   (str
    ".ck-code{" (apply str (map (fn [[k v]] (str k ":" v ";")) (sort syntax-tokens)))
-   "margin-block:var(--hig-spacing-4);border:1px solid var(--hig-color-separator);border-radius:var(--hig-radius-sm);background:var(--hig-color-secondary-system-background);color:var(--hig-color-label);overflow:hidden;max-inline-size:100%;min-inline-size:0}"
-   ".ck-code__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--hig-spacing-2);min-block-size:2.5rem;padding:var(--hig-spacing-1) var(--hig-spacing-2) var(--hig-spacing-1) var(--hig-spacing-4);border-block-end:1px solid var(--hig-color-separator);background:var(--hig-color-tertiary-system-fill);font-size:var(--hig-text-caption1-font-size);color:var(--hig-color-secondary-label)}"
+   "margin-block:var(--hig-spacing-4);border:1px solid var(--hig-color-separator);border-radius:var(--radius);background:var(--hig-color-secondary-system-background);color:var(--hig-color-label);overflow:hidden;max-inline-size:100%;min-inline-size:0}"
+   ".ck-code__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--hig-spacing-2);min-block-size:2.75rem;padding:var(--hig-spacing-1) var(--hig-spacing-2) var(--hig-spacing-1) var(--hig-spacing-4);border-block-end:1px solid var(--hig-color-separator);background:var(--hig-color-tertiary-system-fill);font-size:var(--hig-text-caption1-font-size);color:var(--hig-color-secondary-label)}"
    ".ck-code__lang{font-weight:600;letter-spacing:.04em;text-transform:uppercase;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
-   ".ck-code__copy{flex:none;min-block-size:2rem}"
+   ".ck-code__copy{flex:none;min-block-size:2.75rem}"
    ".ck-code__copy[data-state=copied]{color:var(--ck-code-string)}"
-   ".ck-code__copy[data-state=failed]{color:var(--hig-palette-red,var(--hig-color-label))}"
-   ;; the block itself: mono, readable size, scrolls sideways unless wrapping
+   ".ck-code__copy[data-state=failed]{color:var(--ck-status-error,var(--hig-color-label))}"
    ".ck-code pre{margin:0;padding:var(--hig-spacing-4);overflow-x:auto;overscroll-behavior-x:contain;font-family:var(--hig-font-mono);font-size:var(--hig-text-subheadline-font-size);line-height:1.6;tab-size:2;white-space:pre;color:inherit;-webkit-text-size-adjust:100%}"
-   ".ck-code pre:focus-visible{outline:2px solid var(--hig-color-tint);outline-offset:-2px}"
+   ".ck-code pre:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}"
    ".ck-code[data-wrap] pre{white-space:pre-wrap;overflow-wrap:anywhere}"
    ".ck-code code{font:inherit;color:inherit;background:none;padding:0}"
-   ;; tokens
    ".ck-tok-comment{color:var(--ck-code-comment);font-style:italic}"
    ".ck-tok-string{color:var(--ck-code-string)}"
    ".ck-tok-key{color:var(--ck-code-key)}"
@@ -289,10 +256,9 @@
    ".ck-tok-char{color:var(--ck-code-string)}"
    ".ck-tok-url{text-decoration:underline;text-decoration-color:var(--hig-color-separator);text-underline-offset:.15em}"
    ".ck-tok-punct,.ck-tok-op{color:var(--hig-color-secondary-label)}"
-   ;; inline code
    ".ck-code-inline{font-family:var(--hig-font-mono);font-size:.9em;padding:.1em .4em;border-radius:var(--hig-radius-xs);background:var(--hig-color-tertiary-system-fill);color:inherit;overflow-wrap:anywhere}"
-   ;; phone band: tighter padding, one step smaller
-   "@media(max-width:480px){.ck-code pre{padding:var(--hig-spacing-3);font-size:var(--hig-text-footnote-font-size)}.ck-code__bar{padding-inline-start:var(--hig-spacing-3)}}"))
+   "@media(max-width:480px){.ck-code pre{padding:var(--hig-spacing-3);font-size:var(--hig-text-footnote-font-size)}.ck-code__bar{padding-inline-start:var(--hig-spacing-3)}}"
+   "@media(forced-colors:active){.ck-code,.ck-code__bar{border-color:CanvasText;background:Canvas;color:CanvasText}}"))
 
 ;; --- browser runtime -----------------------------------------------------
 

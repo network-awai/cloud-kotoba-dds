@@ -51,7 +51,7 @@
     :or {send-label "送信" more-label "追加で伝える" stop-label "中止" rows 2}}]
   (let [help-id (str input-id "-help")]
     (bots/composer (merge {:id id :data-ck-composer "autosize"} attrs)
-      [:label {:for input-id :class "dads-visually-hidden"} label]
+      [:label {:for input-id :class "ck-visually-hidden"} label]
       (bots/prompt (merge {:id input-id :rows rows :autocomplete "off"}
                           (when placeholder {:placeholder placeholder})
                           (when maxlength {:maxlength maxlength})
@@ -70,7 +70,7 @@
   (str
    ".ck-bots__composer[data-ck-composer=autosize] .ck-bots__prompt{resize:none;min-height:0;max-height:var(--ck-composer-max-height);overflow:auto;field-sizing:content}"
    ".ck-bots__composer[data-ck-composer=autosize] .ck-bots__send,.ck-bots__composer[data-ck-composer=autosize] .ck-bots__stop{align-self:end}"
-   ".dads-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}"))
+   ".ck-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}"))
 
 (def script
   (str

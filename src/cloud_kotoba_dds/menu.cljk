@@ -66,10 +66,11 @@
    "border:1px solid var(--ck-surface-border);border-radius:var(--ck-radius-md);background:var(--ck-surface-raised);color:var(--ck-text);box-shadow:var(--ck-shadow-float)}"
    ".ck-menu[hidden]{display:none}"
    ".ck-menu__item{display:flex;align-items:center;gap:var(--hig-spacing-3);width:100%;min-height:2.75rem;padding:var(--hig-spacing-2) var(--hig-spacing-4);border:0;background:transparent;color:inherit;font:inherit;text-align:start;text-decoration:none;cursor:pointer}"
-   ".ck-menu__item:hover,.ck-menu__item:focus-visible{background:var(--ck-surface-hover);outline:none}"
+   ".ck-menu__item:hover,.ck-menu__item:focus-visible{background:var(--ck-surface-hover);outline:3px solid var(--focus);outline-offset:-3px}"
    ".ck-menu__item--danger{color:var(--ck-danger)}"
    ".ck-menu__icon{width:1.25rem;height:1.25rem;flex:none}"
-   ".ck-menu__sep{height:1px;margin:var(--hig-spacing-1) var(--hig-spacing-3);border:0;background:var(--ck-surface-border)}"))
+   ".ck-menu__sep{height:1px;margin:var(--hig-spacing-1) var(--hig-spacing-3);border:0;background:var(--ck-surface-border)}"
+   "@media(forced-colors:active){.ck-menu{border-color:CanvasText;background:Canvas;color:CanvasText}}"))
 
 (def script
   "The runtime: `globalThis.cloudKotobaMenu = {open, show, close}`.

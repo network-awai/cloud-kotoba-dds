@@ -1,77 +1,352 @@
 (ns cloud-kotoba-dds.tokens
-  "The cloud-kotoba-dds design tokens — one layer every component in this
-   library reads, above the jp-go-dds `--hig-*` bridge (owner instruction
-   2026-09-16: 「design-token, component に落とし込んでいって」).
+  "Standalone AWAI-4144 semantic design tokens for cloud-kotoba-dds.
 
-   jp-go-dds gives the primitives and the `--hig-*` contract; DADS is light,
-   and `jp-go-dds.dark` inverts the ramps. What that inversion cannot give
-   is a raised surface in dark — ground and card land on the same grey — so
-   the Bots workspace lifted its surfaces with `light-dark()` over the
-   `--dds-light-*` snapshot. That lift, the radii the rounded components
-   share, the two chrome layers and the motion floor were about to be
-   copied into the third component; they are tokens now, defined once on
-   `:root` and read by `.ck-*` everywhere:
+   Zero upstream design-system dependencies: all palettes, surfaces, ink,
+   actions, focus rings, borders, radii, motion, layers, breakpoints, and the
+   128-entry `--hig-*` compatibility contract live here directly.
 
-     --ck-surface-ground / -raised / -hover / -border
-     --ck-text / --ck-text-muted / --ck-accent / --ck-danger
-     --ck-radius-sm / -md / -lg / -pill
-     --ck-layer-top / --ck-layer-float
-     --ck-motion (0s under prefers-reduced-motion)
-     --ck-shadow-float
-     --ck-composer-max-height
+   Light (`:root` / `[data-theme=\"light\"]`) and dark (`prefers-color-scheme:
+   dark` / `[data-theme=\"dark\"]`) are defined with explicit specificity so
+   `[data-theme]` always overrides the OS preference in both directions:
+     - `:root` (0,1,0) — default light tokens
+     - `@media(prefers-color-scheme:dark){:root:root{...}}` (0,2,0) — OS dark
+     - `:root:root[data-theme=\"light\"|\"dark\"]` (0,3,0) — explicit override
 
-   Every value is a `--hig-*` token, a DADS semantic token, or a derivation
-   (`light-dark`, `color-mix`) over the snapshot — no colour literal here,
-   counted by `test/tokens_test.cljk`. A host retunes the library by
-   redefining these on `:root` (or on a subtree); it never redefines a
-   component's rule. `--ck-bots-*` remain as aliases so bots-css consumers
-   keep working.
-
-   Load order: jp-go-dds css → `tokens/bridge-css` → this `css` → component css."
+   Every token in `bridge-css`, `a11y-css`, and `css` references AWAI-4144
+   semantic variables or CSS derivations (`color-mix`) with zero raw hex
+   literals outside `palette-css`."
   (:require [kotoba.lang.text :as str]))
 
+(def awai-4144-light
+  "Canonical AWAI-4144 light palette and semantic status/categorical tokens.
+   All foreground tokens meet WCAG 2.2 AA (>= 4.5:1) on both --paper and --surface."
+  [["color-scheme" "light"]
+   ["--paper" "#f6f3ec"]
+   ["--surface" "#fffdf7"]
+   ["--ink" "#172c29"]
+   ["--muted" "#415e57"]
+   ["--action" "#00655b"]
+   ["--action-hover" "#005047"]
+   ["--on-action" "#fffdf7"]
+   ["--focus" "#8e381e"]
+   ["--line" "#71867e"]
+   ["--radius" ".875rem"]
+   ["--ck-status-ok" "#166534"]
+   ["--ck-status-error" "#b42318"]
+   ["--ck-status-warn" "#9a3412"]
+   ["--ck-palette-blue" "#005266"]
+   ["--ck-palette-green" "#166534"]
+   ["--ck-palette-red" "#b42318"]
+   ["--ck-palette-orange" "#9a3412"]
+   ["--ck-palette-cyan" "#0f5e7e"]
+   ["--ck-palette-purple" "#6b21a8"]
+   ["--ck-palette-pink" "#9d174d"]
+   ["--ck-palette-yellow" "#7c5800"]
+   ["--ck-palette-gray" "#415e57"]
+   ["--ck-palette-teal" "#00655b"]
+   ["--ck-palette-mint" "#0d6e5e"]
+   ["--ck-palette-indigo" "#4338ca"]
+   ["--ck-palette-brown" "#8e381e"]
+   ["--ck-cat-0" "#005266"]
+   ["--ck-cat-fill-0" "#e0f2f7"]
+   ["--ck-cat-1" "#166534"]
+   ["--ck-cat-fill-1" "#e6f4ec"]
+   ["--ck-cat-2" "#9a3412"]
+   ["--ck-cat-fill-2" "#faebe3"]
+   ["--ck-cat-3" "#6b21a8"]
+   ["--ck-cat-fill-3" "#f3eafc"]
+   ["--ck-cat-4" "#0f5e7e"]
+   ["--ck-cat-fill-4" "#e3f2f8"]
+   ["--ck-cat-5" "#9d174d"]
+   ["--ck-cat-fill-5" "#fce7f0"]
+   ["--ck-font-sans" "\"Noto Sans JP\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"]
+   ["--ck-font-mono" "\"Noto Sans Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"]])
+
+(def awai-4144-dark
+  "Canonical AWAI-4144 dark palette and semantic status/categorical tokens.
+   All foreground tokens meet WCAG 2.2 AA (>= 4.5:1) on both --paper and --surface
+   and remain distinct from --ink for syntax highlighting."
+  [["color-scheme" "dark"]
+   ["--paper" "#101918"]
+   ["--surface" "#1b2926"]
+   ["--ink" "#f0f5ee"]
+   ["--muted" "#b4c8bf"]
+   ["--action" "#8ee0c5"]
+   ["--action-hover" "#a9eedd"]
+   ["--on-action" "#0d241d"]
+   ["--focus" "#ffac84"]
+   ["--line" "#899e94"]
+   ["--radius" ".875rem"]
+   ["--ck-status-ok" "#86efac"]
+   ["--ck-status-error" "#fca5a5"]
+   ["--ck-status-warn" "#fdba74"]
+   ["--ck-palette-blue" "#7dd3fc"]
+   ["--ck-palette-green" "#86efac"]
+   ["--ck-palette-red" "#fca5a5"]
+   ["--ck-palette-orange" "#fdba74"]
+   ["--ck-palette-cyan" "#67e8f9"]
+   ["--ck-palette-purple" "#d8b4fe"]
+   ["--ck-palette-pink" "#f9a8d4"]
+   ["--ck-palette-yellow" "#fde047"]
+   ["--ck-palette-gray" "#b4c8bf"]
+   ["--ck-palette-teal" "#8ee0c5"]
+   ["--ck-palette-mint" "#6ee7b7"]
+   ["--ck-palette-indigo" "#a5b4fc"]
+   ["--ck-palette-brown" "#ffac84"]
+   ["--ck-cat-0" "#7dd3fc"]
+   ["--ck-cat-fill-0" "#15323d"]
+   ["--ck-cat-1" "#86efac"]
+   ["--ck-cat-fill-1" "#173324"]
+   ["--ck-cat-2" "#fdba74"]
+   ["--ck-cat-fill-2" "#3b2416"]
+   ["--ck-cat-3" "#d8b4fe"]
+   ["--ck-cat-fill-3" "#2d1c3d"]
+   ["--ck-cat-4" "#67e8f9"]
+   ["--ck-cat-fill-4" "#133238"]
+   ["--ck-cat-5" "#f9a8d4"]
+   ["--ck-cat-fill-5" "#3c1c2a"]
+   ["--ck-font-sans" "\"Noto Sans JP\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"]
+   ["--ck-font-mono" "\"Noto Sans Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"]])
+
+(defn- decls->css [pairs]
+  (str/join " " (map (fn [[k v]] (str k ": " v ";")) pairs)))
+
+(def palette-css
+  "The single place raw AWAI-4144 hex literals appear.
+   Emits default light `:root`, OS-driven dark `:root:root`, and explicit
+   `:root:root[data-theme=\"light\"|\"dark\"]` overrides so `[data-theme]` always
+   wins regardless of OS preference."
+  (let [light-decls (decls->css awai-4144-light)
+        dark-decls (decls->css awai-4144-dark)]
+    (str ":root { " light-decls " }\n"
+         "@media (prefers-color-scheme: dark) { :root:root { " dark-decls " } }\n"
+         ":root:root[data-theme=\"light\"] { " light-decls " }\n"
+         ":root:root[data-theme=\"dark\"] { " dark-decls " }")))
+
+(def hig-tokens
+  "The 128-entry `--hig-*` compatibility contract mapped exclusively onto
+   standalone AWAI-4144 semantic tokens (zero raw hex literals)."
+  {;; --- labels / text (4) --------------------------------------------------
+   "--hig-color-label" "var(--ink)"
+   "--hig-color-secondary-label" "var(--muted)"
+   "--hig-color-tertiary-label" "color-mix(in srgb,var(--muted) 88%,var(--paper))"
+   "--hig-color-quaternary-label" "var(--line)"
+   ;; --- surfaces / borders (6) ---------------------------------------------
+   "--hig-color-system-background" "var(--surface)"
+   "--hig-color-secondary-system-background" "var(--paper)"
+   "--hig-color-secondary-system-fill" "color-mix(in srgb,var(--line) 22%,var(--surface))"
+   "--hig-color-tertiary-system-fill" "color-mix(in srgb,var(--line) 12%,var(--surface))"
+   "--hig-color-quaternary-system-fill" "color-mix(in srgb,var(--action) 8%,var(--surface))"
+   "--hig-color-separator" "var(--line)"
+   ;; --- accent (1) ---------------------------------------------------------
+   "--hig-color-tint" "var(--action)"
+   ;; --- semantic palette (18) ----------------------------------------------
+   "--hig-palette-blue" "var(--ck-palette-blue)"
+   "--hig-palette-green" "var(--ck-palette-green)"
+   "--hig-palette-red" "var(--ck-palette-red)"
+   "--hig-palette-orange" "var(--ck-palette-orange)"
+   "--hig-palette-cyan" "var(--ck-palette-cyan)"
+   "--hig-palette-purple" "var(--ck-palette-purple)"
+   "--hig-palette-pink" "var(--ck-palette-pink)"
+   "--hig-palette-yellow" "var(--ck-palette-yellow)"
+   "--hig-palette-gray" "var(--ck-palette-gray)"
+   "--hig-palette-teal" "var(--ck-palette-teal)"
+   "--hig-palette-mint" "var(--ck-palette-mint)"
+   "--hig-palette-indigo" "var(--ck-palette-indigo)"
+   "--hig-palette-brown" "var(--ck-palette-brown)"
+   "--hig-palette-gray2" "var(--line)"
+   "--hig-palette-gray3" "color-mix(in srgb,var(--line) 70%,var(--surface))"
+   "--hig-palette-gray4" "color-mix(in srgb,var(--line) 45%,var(--surface))"
+   "--hig-palette-gray5" "color-mix(in srgb,var(--line) 22%,var(--surface))"
+   "--hig-palette-gray6" "var(--paper)"
+   ;; --- hairlines / fills / grouped backgrounds (8) ------------------------
+   "--hig-hairline" "var(--line)"
+   "--hig-color-opaque-separator" "var(--line)"
+   "--hig-color-system-fill" "color-mix(in srgb,var(--line) 22%,var(--surface))"
+   "--hig-color-placeholder-text" "var(--muted)"
+   "--hig-color-system-grouped-background" "var(--paper)"
+   "--hig-color-secondary-system-grouped-background" "var(--surface)"
+   "--hig-color-tertiary-system-grouped-background" "var(--paper)"
+   "--hig-color-tertiary-system-background" "var(--paper)"
+   ;; --- typography families (3) --------------------------------------------
+   "--hig-font-text" "var(--ck-font-sans)"
+   "--hig-font-display" "var(--ck-font-sans)"
+   "--hig-font-mono" "var(--ck-font-mono)"
+   ;; --- 4pt spacing grid (11) ----------------------------------------------
+   "--hig-spacing-1" "calc(4 / 16 * 1rem)"
+   "--hig-spacing-2" "calc(8 / 16 * 1rem)"
+   "--hig-spacing-3" "calc(12 / 16 * 1rem)"
+   "--hig-spacing-4" "calc(16 / 16 * 1rem)"
+   "--hig-spacing-5" "calc(20 / 16 * 1rem)"
+   "--hig-spacing-6" "calc(24 / 16 * 1rem)"
+   "--hig-spacing-7" "calc(32 / 16 * 1rem)"
+   "--hig-spacing-8" "calc(40 / 16 * 1rem)"
+   "--hig-spacing-9" "calc(48 / 16 * 1rem)"
+   "--hig-spacing-10" "calc(64 / 16 * 1rem)"
+   "--hig-spacing-content-margin" "calc(16 / 16 * 1rem)"
+   ;; --- radii (7) ----------------------------------------------------------
+   "--hig-radius-xs" "calc(6 / 16 * 1rem)"
+   "--hig-radius-sm" "calc(10 / 16 * 1rem)"
+   "--hig-radius-md" "var(--radius)"
+   "--hig-radius-lg" "calc(20 / 16 * 1rem)"
+   "--hig-radius-xl" "calc(28 / 16 * 1rem)"
+   "--hig-radius-large" "calc(20 / 16 * 1rem)"
+   "--hig-radius-capsule" "999px"
+   ;; --- text scale sizes & line-heights (22) -------------------------------
+   "--hig-text-large-title-font-size" "calc(34 / 16 * 1rem)"
+   "--hig-text-large-title-line-height" "calc(41 / 16 * 1rem)"
+   "--hig-text-title1-font-size" "calc(28 / 16 * 1rem)"
+   "--hig-text-title1-line-height" "calc(34 / 16 * 1rem)"
+   "--hig-text-title2-font-size" "calc(22 / 16 * 1rem)"
+   "--hig-text-title2-line-height" "calc(28 / 16 * 1rem)"
+   "--hig-text-title3-font-size" "calc(20 / 16 * 1rem)"
+   "--hig-text-title3-line-height" "calc(25 / 16 * 1rem)"
+   "--hig-text-headline-font-size" "calc(17 / 16 * 1rem)"
+   "--hig-text-headline-line-height" "calc(22 / 16 * 1rem)"
+   "--hig-text-body-font-size" "calc(17 / 16 * 1rem)"
+   "--hig-text-body-line-height" "calc(22 / 16 * 1rem)"
+   "--hig-text-callout-font-size" "calc(16 / 16 * 1rem)"
+   "--hig-text-callout-line-height" "calc(21 / 16 * 1rem)"
+   "--hig-text-subheadline-font-size" "calc(15 / 16 * 1rem)"
+   "--hig-text-subheadline-line-height" "calc(20 / 16 * 1rem)"
+   "--hig-text-footnote-font-size" "calc(13 / 16 * 1rem)"
+   "--hig-text-footnote-line-height" "calc(18 / 16 * 1rem)"
+   "--hig-text-caption1-font-size" "calc(12 / 16 * 1rem)"
+   "--hig-text-caption1-line-height" "calc(16 / 16 * 1rem)"
+   "--hig-text-caption2-font-size" "calc(11 / 16 * 1rem)"
+   "--hig-text-caption2-line-height" "calc(13 / 16 * 1rem)"
+   ;; --- text scale weights & families (22) ---------------------------------
+   "--hig-text-large-title-font-weight" "400"
+   "--hig-text-large-title-font-family" "var(--hig-font-display)"
+   "--hig-text-title1-font-weight" "400"
+   "--hig-text-title1-font-family" "var(--hig-font-display)"
+   "--hig-text-title2-font-weight" "400"
+   "--hig-text-title2-font-family" "var(--hig-font-display)"
+   "--hig-text-title3-font-weight" "400"
+   "--hig-text-title3-font-family" "var(--hig-font-display)"
+   "--hig-text-headline-font-weight" "600"
+   "--hig-text-headline-font-family" "var(--hig-font-text)"
+   "--hig-text-body-font-weight" "400"
+   "--hig-text-body-font-family" "var(--hig-font-text)"
+   "--hig-text-callout-font-weight" "400"
+   "--hig-text-callout-font-family" "var(--hig-font-text)"
+   "--hig-text-subheadline-font-weight" "400"
+   "--hig-text-subheadline-font-family" "var(--hig-font-text)"
+   "--hig-text-footnote-font-weight" "400"
+   "--hig-text-footnote-font-family" "var(--hig-font-text)"
+   "--hig-text-caption1-font-weight" "400"
+   "--hig-text-caption1-font-family" "var(--hig-font-text)"
+   "--hig-text-caption2-font-weight" "400"
+   "--hig-text-caption2-font-family" "var(--hig-font-text)"
+   ;; --- display styles (15) ------------------------------------------------
+   "--hig-text-display1-font-size" "clamp(25px, 3.125vw + 5px, 40px)"
+   "--hig-text-display1-line-height" "calc(1em + 4px)"
+   "--hig-text-display1-font-weight" "700"
+   "--hig-text-display1-letter-spacing" "-0.01em"
+   "--hig-text-display1-font-family" "var(--hig-font-display)"
+   "--hig-text-display2-font-size" "clamp(30px, 3.75vw + 6px, 48px)"
+   "--hig-text-display2-line-height" "calc(1em + 4px)"
+   "--hig-text-display2-font-weight" "700"
+   "--hig-text-display2-letter-spacing" "-0.015em"
+   "--hig-text-display2-font-family" "var(--hig-font-display)"
+   "--hig-text-display3-font-size" "clamp(40px, 5vw + 8px, 64px)"
+   "--hig-text-display3-line-height" "calc(1em + 4px)"
+   "--hig-text-display3-font-weight" "700"
+   "--hig-text-display3-letter-spacing" "-0.02em"
+   "--hig-text-display3-font-family" "var(--hig-font-display)"
+   ;; --- motion / layers / breakpoints (11) ---------------------------------
+   "--hig-motion-press" "100ms"
+   "--hig-motion-reveal" "180ms"
+   "--hig-motion-panel" "240ms"
+   "--hig-z-raised" "1"
+   "--hig-z-sticky" "20"
+   "--hig-z-float" "40"
+   "--hig-z-modal" "60"
+   "--hig-z-toast" "80"
+   "--hig-breakpoint-xs" "480px"
+   "--hig-breakpoint-sm" "640px"
+   "--hig-breakpoint-md" "960px"})
+
+(def motion
+  "Motion durations in ms — asserted equal to contracts.edn :motion."
+  {:press-ms 100 :reveal-ms 180 :panel-ms 240})
+
+(def layers
+  "z-index per chrome layer."
+  {:raised 1 :sticky 20 :float 40 :modal 60 :toast 80})
+
+(def breakpoints
+  "Width bands ascending — asserted equal to shinkansen.viewport/breakpoints."
+  [{:id :xs :max-width 480}
+   {:id :sm :max-width 640}
+   {:id :md :max-width 960}
+   {:id :lg :max-width nil}])
+
+(def bridge-css
+  "The 128 `--hig-*` custom properties emitted on `:root` in deterministic
+   alphabetical order, referencing only AWAI-4144 semantic tokens."
+  (str ":root { " (decls->css (sort-by key hig-tokens)) " }"))
+
+(def a11y-css
+  "Baseline accessibility guarantees: color-scheme declaration, 44px minimum
+   tap targets, 3px `:focus-visible` outline in `--focus`, four-sided safe-area
+   padding, reduced motion, and forced-colors preservation."
+  (str
+   ":root{color-scheme:light dark}"
+   "button,summary,select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),.ck-btn,.ck-input,.ck-select,.ck-lang-selector__opener{min-height:44px}"
+   ":focus-visible{outline:3px solid var(--focus);outline-offset:2px}"
+   "body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}"
+   "@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}"
+   "@media(forced-colors:active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}button,input,select,textarea,.ck-btn,.ck-card{border-color:CanvasText}}"))
+
+(def skin-css
+  "Full standalone skin layer: AWAI-4144 palette + `--hig-*` bridge + a11y."
+  (str palette-css "\n" bridge-css "\n" a11y-css))
+
 (def css
+  "The `--ck-*` component token layer over AWAI-4144 semantic tokens.
+   Zero raw hex literals."
   (str
    ":root{"
-   ;; surfaces — light: the DADS semantic surfaces; dark: lifted, derived
-   "--ck-surface-ground:light-dark(var(--hig-color-system-grouped-background),color-mix(in srgb,var(--dds-light-neutral-solid-gray-900) 70%,var(--dds-light-neutral-black)));"
-   "--ck-surface-raised:light-dark(var(--hig-color-system-background),var(--dds-light-neutral-solid-gray-900));"
-   "--ck-surface-hover:light-dark(var(--hig-color-quaternary-system-fill),color-mix(in srgb,var(--dds-light-neutral-solid-gray-900) 60%,var(--dds-light-neutral-solid-gray-800)));"
-   "--ck-surface-border:light-dark(var(--hig-color-separator),color-mix(in srgb,var(--dds-light-neutral-solid-gray-900) 45%,var(--dds-light-neutral-solid-gray-800)));"
-   ;; text and accents
-   "--ck-text:var(--hig-color-label);"
-   "--ck-text-muted:var(--hig-color-secondary-label);"
-   "--ck-accent:var(--hig-color-tint);"
-   "--ck-danger:var(--color-semantic-error-1);"
-   "--ck-success:var(--color-semantic-success-1);"
-   "--ck-warning:var(--color-semantic-warning-orange-1);"
-   ;; shape — the four radii of the current conversation-app generation
-   ;; (controls ~12, cards ~20, the composer / sheets ~28, pills), mapped
-   ;; onto the bridge's ramp: sm 10 / lg 20 / xl 28 / capsule (2026-09-16,
-   ;; owner: 「grok bots や chat gpt のトンマナ、デザイントークンで」; until
-   ;; then md was 14 and lg 20)
+   "--ck-surface-ground:var(--paper);"
+   "--ck-surface-raised:var(--surface);"
+   "--ck-surface-hover:color-mix(in srgb,var(--action) 8%,var(--surface));"
+   "--ck-surface-border:var(--line);"
+   "--ck-text:var(--ink);"
+   "--ck-text-muted:var(--muted);"
+   "--ck-accent:var(--action);"
+   "--ck-accent-hover:var(--action-hover);"
+   "--ck-on-accent:var(--on-action);"
+   "--ck-focus:var(--focus);"
+   "--ck-danger:var(--ck-status-error);"
+   "--ck-success:var(--ck-status-ok);"
+   "--ck-warning:var(--ck-status-warn);"
    "--ck-radius-sm:var(--hig-radius-sm);"
-   "--ck-radius-md:var(--hig-radius-lg);"
-   "--ck-radius-lg:var(--hig-radius-xl);"
+   "--ck-radius-md:var(--radius);"
+   "--ck-radius-lg:var(--hig-radius-lg);"
    "--ck-radius-pill:var(--hig-radius-capsule);"
-   ;; chrome layers (shinkansen.audit :chrome-layers: top bar / floating
-   ;; menu) — the numbers are jp-go-dds's --hig-z-* (tokens/layers), read
-   ;; here rather than restated (2026-09-16: 20 / 80 had been written
-   ;; beside a bridge that says sticky 20 / float 40 / toast 80)
    "--ck-layer-top:var(--hig-z-sticky,20);"
    "--ck-layer-float:var(--hig-z-float,40);"
-   ;; floating surfaces cast a shadow derived from the border colour
-   "--ck-shadow-float:0 0.5rem 1.5rem color-mix(in srgb,var(--ck-surface-border) 60%,transparent);"
-   ;; the composer's textarea grows with its text up to this, then scrolls
-   ;; (cloud-kotoba-dds.composer; 12rem = the itonami composer's 192px cap)
+   "--ck-shadow-float:0 0.5rem 1.5rem color-mix(in srgb,var(--line) 45%,transparent);"
    "--ck-composer-max-height:12rem;"
-   ;; motion floor: a component that animates reads this and gets 0 under
-   ;; reduced motion — the duration is --hig-motion-reveal (tokens/motion)
    "--ck-motion:var(--hig-motion-reveal,180ms);"
    "}"
    "@media(prefers-reduced-motion:reduce){:root{--ck-motion:0s}}"))
 
 (def names
-  "The token names this layer defines (for consumers' tests: a component
-   stylesheet may read these and `--hig-*`, nothing else)."
+  "The `--ck-*` token names defined by `css`."
   (vec (map second (re-seq #"(--ck-[a-z0-9-]+):" css))))
+
+(defn- ->custom-property [token]
+  (let [t (if (keyword? token) (name token) (str token))]
+    (if (str/starts-with? t "--") t (str "--hig-" t))))
+
+(defn hig-var
+  "Format a `--hig-*` token key as a CSS `var(...)` expression."
+  [token]
+  (str "var(" (->custom-property token) ")"))
+
+(defn bridged?
+  "True when `token` is defined in `hig-tokens`."
+  [token]
+  (contains? hig-tokens (->custom-property token)))

@@ -3,7 +3,7 @@
    `view` (default :ja), JA nav labels for the Japanese rendering, English for
    the other, and the locked auth-gate helper still shipped in `script`.
 
-    kbb --backend sci --classpath src:test:../jp-go-digital-design-system/src:../text/src:../shinkansen/src:../css/src:../html/src test/graph_workbench_locale_test.cljk"
+    kbb --backend sci --classpath src:test:../text/src:../shinkansen/src:../html/src test/graph_workbench_locale_test.cljk"
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [kotoba.lang.text :as str]
             [cloud-kotoba-dds.graph-workbench :as graph]))
